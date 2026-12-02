@@ -22,7 +22,7 @@ workerScope.onmessage = async (event: MessageEvent) => {
     if (new TextEncoder().encode(message.source).byteLength > 50_000) throw new Error('Размер исходного кода превышает 50 КБ.');
     const compiler = await getCompiler();
     const result = await compiler.compile(message.source, { sourceMap: true });
-    const parsedDiagnostics = parseDiagnostics(result.diagnostics) as Array<Record<string, unknown>>;
+    const parsedDiagnostics = parseDiagnostics(result.diagnostics) as unknown as Array<Record<string, unknown>>;
     workerScope.postMessage({
       type: 'result',
       id: message.id,
