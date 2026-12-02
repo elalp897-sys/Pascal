@@ -1,0 +1,19 @@
+{
+  "units": [
+    { "filename": "rtl.js", "description": "Pas2JS runtime library" },
+    { "filename": "system.pas", "description": "System unit — core types and routines" },
+    { "filename": "sysutils.pas", "description": "String, date, and file utility routines" },
+    { "filename": "types.pas", "description": "Common type definitions" },
+    { "filename": "typinfo.pas", "description": "Runtime type information (RTTI)" },
+    { "filename": "classes.pas", "description": "TComponent, TList, TStrings, streams" },
+    { "filename": "rtlconsts.pas", "description": "RTL resource string constants" },
+    { "filename": "js.pas", "description": "JavaScript object and value types" },
+    { "filename": "web.pas", "description": "Browser DOM and Web API bindings" },
+    { "filename": "browserconsole.pas", "description": "Console output for browser environment" },
+    { "filename": "Rtl.BrowserLoadHelper.pas", "description": "Browser resource loading helper" },
+    { "filename": "p2jsres.pp", "description": "Pas2JS resource handling" },
+    { "filename": "weborworker.pas", "description": "Shared browser/worker API bindings" },
+    { "filename": "math.pas", "description": "Mathematical functions" },
+    { "filename": "simplelinkedlist.pas", "description": "Simple linked list implementation" }
+  ]
+}
