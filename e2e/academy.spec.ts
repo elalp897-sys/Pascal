@@ -114,7 +114,7 @@ test('all 30 lesson code examples compile and run in the same editor session', a
   const runButton = page.getByRole('button', { name: /Запустить код/ });
   for (const lesson of allLessons) {
     await editor.fill(lesson.code);
-    if (/\\bRead(?:Ln)?\\s*\\(/i.test(lesson.code)) {
+    if (/\bRead(?:Ln)?\s*\(/i.test(lesson.code)) {
       await stdin.fill('18');
       await applyInput.click();
       await expect(page.getByText(/Ввод проверен/)).toBeVisible();
