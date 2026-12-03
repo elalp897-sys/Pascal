@@ -1,4 +1,4 @@
-import type { CourseModule, Lesson, LessonCheckpoint } from '../types';
+import type { CourseModule, Lesson, LessonCheckpoint, LessonSection } from '../types';
 import { expandedPracticeTasks } from './expanded-practice';
 
 type LessonInput = Omit<Lesson, 'body'> & { body?: string[] };
