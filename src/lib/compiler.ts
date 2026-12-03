@@ -161,17 +161,28 @@ export function executeCompiledProgram(
       const token = ${safeJson(token)};
       const send = (type, text) => parent.postMessage({ __pascalAcademy: token, type, text: String(text) }, '*');
       let worker = null;
+      let workerUrl = null;
+      const releaseWorkerUrl = () => {
+        if (workerUrl) {
+          URL.revokeObjectURL(workerUrl);
+          workerUrl = null;
+        }
+      };
       try {
         const blob = new Blob([${safeJson(workerSource)}], { type: 'text/javascript' });
-        const workerUrl = URL.createObjectURL(blob);
+        workerUrl = URL.createObjectURL(blob);
         worker = new Worker(workerUrl);
-        URL.revokeObjectURL(workerUrl);
+        // Keep the Blob URL alive until the browser has actually loaded the worker script.
+        // Revoking immediately after new Worker() races its asynchronous fetch.
+
         worker.onmessage = (event) => {
           const data = event.data || {};
+          releaseWorkerUrl();
           send(data.type || 'stderr', data.text || '');
           if (data.type === 'exit') worker.terminate();
         };
         worker.onerror = (event) => {
+          releaseWorkerUrl();
           send('stderr', event.message || 'Ошибка Web Worker выполнения.');
           send('exit', 'Программа завершилась с ошибкой.');
           worker.terminate();
@@ -179,10 +190,12 @@ export function executeCompiledProgram(
         addEventListener('message', (event) => {
           if (event.data && event.data.__pascalAcademy === token && event.data.type === 'stop') {
             worker.terminate();
+            releaseWorkerUrl();
             send('exit', 'Выполнение остановлено.');
           }
         });
       } catch (error) {
+        releaseWorkerUrl();
         send('stderr', error && error.message ? error.message : String(error));
         send('exit', 'Не удалось создать worker выполнения.');
       }
