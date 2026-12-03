@@ -95,6 +95,22 @@ test('editor autocomplete supports keyboard selection and automatic indentation'
   await expect(editor).toHaveValue('begin\n  ');
 });
 
+test('five invalid ReadLn inputs highlight the line and suggest the lesson', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/#/editor');
+  await expect(page.locator('.compiler-status.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
+  await editor.fill('program InputDemo;\nvar\n  age: integer;\nbegin\n  ReadLn(age);\n  Writeln(age);\nend.');
+  await page.getByLabel('Входные данные').fill('not-a-number');
+  const apply = page.getByRole('button', { name: /Применить ввод/ });
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await apply.click();
+  }
+  await expect(page.locator('.line-numbers .error-line')).toHaveText('5');
+  await expect(page.locator('.editor-study-hint')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Перечитать урок/ })).toBeVisible();
+});
+
 test('ReadLn accepts a scalar variable after applying console input', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/#/editor');
