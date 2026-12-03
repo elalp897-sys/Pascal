@@ -466,7 +466,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
     onToast('Программа сохранена на этом устройстве.', 'success');
   };
 
-  const loadProgram = (program: SavedProgram) => { setProgramName(program.name); setCode(program.code); setShowSaved(false); setOutput([]); };
+  const loadProgram = (program: SavedProgram) => { setProgramName(program.name); setCode(program.code); setShowSaved(false); setOutput([]); setDiagnosticLine(null); setStdinReady(false); setSuggestions([]); };
   const insertSnippet = (snippet: string) => {
     const editor = editorRef.current;
     if (!editor) { setCode((value) => `${value}\n${snippet}`); return; }
@@ -506,7 +506,8 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
       onToast(`Ввод проверен: подготовлено значений — ${adapted.count}.`, 'success');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Не удалось проверить входные данные.';
-      setDiagnosticLine(extractDiagnosticLine(message));
+      const inputLine = code.split('\n').findIndex((line) => /\bread(?:ln)?\s*\(/i.test(line));
+      setDiagnosticLine(extractDiagnosticLine(message) ?? (inputLine >= 0 ? inputLine + 1 : null));
       setConsecutiveErrors((value) => value + 1);
       setActiveTab('output');
       onToast(message, 'error');
@@ -535,7 +536,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
     <div className="editor-workspace">
       <div className="editor-main-panel surface-card">
         <div className="editor-toolbar"><div className="editor-file-label"><div className="file-icon"><FileCode2 size={16} /></div><div><strong>{programName || 'untitled.pas'}</strong><small>Pascal source · UTF-8</small></div></div><div className="editor-toolbar-actions"><button className={`editor-tool-btn ${showSnippets ? 'selected' : ''}`} onClick={() => setShowSnippets((value) => !value)}><Plus size={14} /> Вставки</button><button className={`editor-tool-btn ${showSaved ? 'selected' : ''}`} onClick={() => setShowSaved((value) => !value)}><BookMarked size={14} /> Мои файлы <span>{state.progress.savedPrograms.length}</span></button><button className="editor-tool-btn" onClick={saveProgram}><Save size={14} /> Сохранить</button></div></div>
-        <div className="editor-name-row"><input aria-label="Название программы" value={programName} onChange={(event) => setProgramName(event.target.value)} maxLength={48} /><span>.pas</span><button className="icon-btn" aria-label="Сбросить пример" onClick={() => { setCode(starterCode); setProgramName('Моя первая программа'); setOutput([]); }}><RotateCcw size={15} /></button></div>
+        <div className="editor-name-row"><input aria-label="Название программы" value={programName} onChange={(event) => setProgramName(event.target.value)} maxLength={48} /><span>.pas</span><button className="icon-btn" aria-label="Сбросить пример" onClick={() => { setCode(starterCode); setProgramName('Моя первая программа'); setOutput([]); setDiagnosticLine(null); setStdinReady(false); setSuggestions([]); setActiveTask(null); setConsecutiveErrors(0); }}><RotateCcw size={15} /></button></div>
         {showSnippets && <div className="snippet-panel"><div className="snippet-panel-title">Быстрые вставки</div>{snippets.map((item) => <button key={item.label} onClick={() => insertSnippet(item.code)}>{item.label}<Plus size={13} /></button>)}</div>}
         {showSaved && <div className="saved-panel"><div className="snippet-panel-title">Сохранённые программы</div>{state.progress.savedPrograms.length === 0 ? <p>Пока нет сохранённых программ. Нажми «Сохранить», чтобы добавить текущий файл.</p> : state.progress.savedPrograms.map((item) => <div className="saved-program-row" key={item.id}><button onClick={() => loadProgram(item)}><FileCode2 size={15} /><span><strong>{item.name}</strong><small>Изменено {formatDate(item.updatedAt)}</small></span></button><button aria-label={`Удалить ${item.name}`} onClick={() => updatePrograms(state.progress.savedPrograms.filter((program) => program.id !== item.id))}><Trash2 size={14} /></button></div>)}</div>}
         <div className="editor-canvas">
