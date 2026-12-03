@@ -492,13 +492,13 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
     requestAnimationFrame(() => { editor.focus(); editor.setSelectionRange(start + value.length, start + value.length); });
   };
   const updateSuggestions = (value: string, caret: number) => {
-    if (!editorPreferences.autocomplete) { setSuggestions([]); setSuggestionIndex(0); setSuggestionStart(null); return; }
+    if (!editorPreferences.autocomplete) { setSuggestions([]); setSelectedSuggestionIndex(0); setSuggestionStart(null); return; }
     const match = /([A-Za-z_]\w*)$/.exec(value.slice(0, caret));
-    if (!match || match[1].length < 2) { setSuggestions([]); setSuggestionIndex(0); setSuggestionStart(null); return; }
+    if (!match || match[1].length < 2) { setSuggestions([]); setSelectedSuggestionIndex(0); setSuggestionStart(null); return; }
     const query = match[1].toLowerCase();
     const found = pascalCompletions.filter((item) => item.toLowerCase().startsWith(query) && item.toLowerCase() !== query).slice(0, 7);
     setSuggestions(found);
-    setSuggestionIndex(0);
+    setSelectedSuggestionIndex(0);
     setSuggestionStart(found.length ? caret - match[1].length : null);
   };
   const applyInput = () => {
@@ -517,10 +517,11 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
     }
   };
   const handleEditorKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); void run(); return; }
     if (suggestions.length > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault();
       const direction = event.key === 'ArrowDown' ? 1 : -1;
-      setSuggestionIndex((current) => (current + direction + suggestions.length) % suggestions.length);
+      setSelectedSuggestionIndex((current) => (current + direction + suggestions.length) % suggestions.length);
       return;
     }
     if (suggestions.length > 0 && (event.key === 'Tab' || event.key === 'Enter')) {
@@ -528,7 +529,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
       acceptSuggestion(suggestions[selectedSuggestionIndex] ?? suggestions[0]);
       return;
     }
-    if (event.key === 'Escape') { setSuggestions([]); setSuggestionIndex(0); return; }
+    if (event.key === 'Escape') { setSuggestions([]); setSelectedSuggestionIndex(0); return; }
     if (event.key === 'Tab') { event.preventDefault(); insertSnippet('  '); return; }
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -543,13 +544,12 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
       const insertion = '\n' + indent + addIndent;
       setCode(code.slice(0, start) + insertion + code.slice(end));
       setSuggestions([]);
-      setSuggestionIndex(0);
+      setSelectedSuggestionIndex(0);
       setSuggestionStart(null);
       setStdinReady(false);
       requestAnimationFrame(() => { editor.focus(); editor.setSelectionRange(start + insertion.length, start + insertion.length); });
       return;
     }
-    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); void run(); }
   };
   const snippets = [
     { label: 'If / Else', code: 'if condition then\nbegin\n  // команды\nend\nelse\nbegin\n  // команды\nend;' },
