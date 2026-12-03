@@ -707,7 +707,16 @@ export default function App() {
   const setSettings = (next: UiSettings) => setSettingsState(next);
   const updateProfile = (name: string, avatar: string) => setState((current) => ({ ...current, profile: { ...current.profile, name, avatar } }));
   const completeLesson = (lessonId: string) => {
-    setState((current) => current.progress.completedLessons.includes(lessonId) ? current : ({ ...current, progress: { ...current.progress, completedLessons: [...current.progress.completedLessons, lessonId] } }));
+    const nextState = state.progress.completedLessons.includes(lessonId) ? state : {
+      ...state,
+      progress: { ...state.progress, completedLessons: [...state.progress.completedLessons, lessonId] },
+    };
+    setState(nextState);
+    // Persist milestone actions immediately; the regular autosave is debounced.
+    saveAppState(nextState).catch((error) => {
+      setStorageFailed(true);
+      showToast(error instanceof Error ? `Не удалось сохранить прогресс: ${error.message}` : 'Не удалось сохранить прогресс.', 'error');
+    });
     showToast('Урок отмечен как пройденный.', 'success');
   };
   const updatePrograms = (programs: SavedProgram[]) => setState((current) => ({ ...current, progress: { ...current.progress, savedPrograms: programs } }));
@@ -766,7 +775,14 @@ export default function App() {
           {page === 'dashboard' && <Dashboard state={state} navigate={navigate} onSelectLesson={setSelectedLesson} onOpenTask={openEditor} />}
           {page === 'learn' && <LearnPage state={state} onComplete={completeLesson} selectedLesson={selectedLesson} setSelectedLesson={setSelectedLesson} navigateEditor={openEditor} />}
           {page === 'practice' && <PracticePage state={state} onQuizComplete={(score, total) => setState((current) => ({ ...current, progress: { ...current.progress, testResults: [...current.progress.testResults, { id: crypto.randomUUID(), score, total, completedAt: new Date().toISOString() }] } }))} openEditor={openEditor} />}
-          {page === 'editor' && <CodeEditor state={state} updatePrograms={updatePrograms} onToast={showToast} onDraftSave={saveDraft} onOpenLesson={(lessonId) => { setSelectedLesson(lessonId); navigate('learn'); }} onTaskSolved={(id) => setState((current) => ({ ...current, progress: { ...current.progress, solvedTasks: current.progress.solvedTasks.includes(id) ? current.progress.solvedTasks : [...current.progress.solvedTasks, id] } }))} />}
+          {page === 'editor' && <CodeEditor state={state} updatePrograms={updatePrograms} onToast={showToast} onDraftSave={saveDraft} onOpenLesson={(lessonId) => { setSelectedLesson(lessonId); navigate('learn'); }} onTaskSolved={(id) => {
+            const nextState = state.progress.solvedTasks.includes(id) ? state : { ...state, progress: { ...state.progress, solvedTasks: [...state.progress.solvedTasks, id] } };
+            setState(nextState);
+            saveAppState(nextState).catch((error) => {
+              setStorageFailed(true);
+              showToast(error instanceof Error ? `Не удалось сохранить решение: ${error.message}` : 'Не удалось сохранить решение.', 'error');
+            });
+          }} />}
           {page === 'achievements' && <AchievementsPage state={state} />}
           {page === 'profile' && <ProfilePage state={state} updateProfile={updateProfile} onToast={showToast} />}
           {page === 'settings' && <SettingsPage settings={settings} setSettings={setSettings} state={state} onExport={exportData} onImport={importData} onClear={clearData} onToast={showToast} />}
