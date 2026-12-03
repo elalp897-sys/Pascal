@@ -853,18 +853,13 @@ export default function App() {
           {page === 'dashboard' && <Dashboard state={state} navigate={navigate} onSelectLesson={setSelectedLesson} onOpenTask={openEditor} />}
           {page === 'learn' && <LearnPage state={state} onComplete={completeLesson} selectedLesson={selectedLesson} setSelectedLesson={setSelectedLesson} navigateEditor={openEditor} />}
           {page === 'practice' && <PracticePage state={state} onQuizComplete={(score, total) => setState((current) => ({ ...current, progress: { ...current.progress, testResults: [...current.progress.testResults, { id: crypto.randomUUID(), score, total, completedAt: new Date().toISOString() }] } }))} openEditor={openEditor} />}
-          {page === 'editor' && <CodeEditor state={state} updatePrograms={updatePrograms} onToast={showToast} onDraftSave={saveDraft} onOpenLesson={(lessonId) => { setSelectedLesson(lessonId); navigate('learn'); }} onTaskSolved={async (id) => {
-            const currentState = stateRef.current;
-            if (currentState.progress.solvedTasks.includes(id)) return;
-            const nextState = { ...currentState, progress: { ...currentState.progress, solvedTasks: [...currentState.progress.solvedTasks, id] } };
-            stateRef.current = nextState;
-            setState(nextState);
-            try {
-              await saveAppState(nextState);
-            } catch (error) {
-              setStorageFailed(true);
-              showToast(error instanceof Error ? `Не удалось сохранить решение: ${error.message}` : 'Не удалось сохранить решение.', 'error');
-            }
+          {page === 'editor' && <CodeEditor state={state} updatePrograms={updatePrograms} onToast={showToast} onDraftSave={saveDraft} onOpenLesson={(lessonId) => { setSelectedLesson(lessonId); navigate('learn'); }} onTaskSolved={(id) => {
+            setState((currentState) => {
+              if (currentState.progress.solvedTasks.includes(id)) return currentState;
+              const nextState = { ...currentState, progress: { ...currentState.progress, solvedTasks: [...currentState.progress.solvedTasks, id] } };
+              stateRef.current = nextState;
+              return nextState;
+            });
           }} />}
           {page === 'achievements' && <AchievementsPage state={state} />}
           {page === 'polytech' && <PolytechPage state={state} openEditor={(code) => openEditor(code)} />}
