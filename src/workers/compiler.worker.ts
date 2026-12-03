@@ -7,8 +7,10 @@ async function getCompiler() {
   if (!compilerPromise) {
     const compilerBase = new URL(`${import.meta.env.BASE_URL}pascal-compiler/`, self.location.origin).href;
     compilerPromise = createCompiler({ baseUrl: compilerBase });
-    const compiler = await compilerPromise;
-    compilerVersion = await compiler.version();
+    // The pinned pascal-wasm 0.1.0 package contains pas2js 3.3.1.
+    // Do not block worker readiness on a second compiler invocation just to
+    // print the version; asset loading is the actual readiness condition.
+    compilerVersion = '3.3.1';
   }
   return compilerPromise;
 }
