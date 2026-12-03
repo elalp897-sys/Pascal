@@ -11,7 +11,7 @@ import type { AppState, Page, SavedProgram, UiSettings } from './types';
 import { allLessons, modules, pascalGlossary, practiceTasks, quizQuestions } from './data/courses';
 import { buildBackup, clearAppData, createDefaultState, loadAppState, loadUiSettings, makeProgram, parseBackup, saveAppState, saveUiSettings, unlockedAchievementIds } from './lib/state';
 import { executeCompiledProgram, Pas2JsWasmProvider, type RunOutput } from './lib/compiler';
-import { adaptConsoleInput } from './lib/input-adapter';
+import { adaptConsoleInput, hasConsoleInput } from './lib/input-adapter';
 
 const pageLabels: Record<Page, string> = {
   dashboard: 'Главная', learn: 'Обучение', practice: 'Практика', editor: 'Редактор кода',
