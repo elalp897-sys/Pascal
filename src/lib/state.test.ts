@@ -86,10 +86,10 @@ describe('local app state', () => {
     expect(loadUiSettings()).toEqual({ theme: 'light', compactMode: true, lastPage: 'editor' });
   });
 
-  it('unlocks the full practice collection only after all 60 tasks', () => {
-    const complete = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 60 }, (_, index) => 'task-' + index) } };
+  it('unlocks the full practice collection only after all 61 tasks', () => {
+    const complete = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 61 }, (_, index) => 'task-' + index) } };
     expect(unlockedAchievementIds(complete)).toContain('all-tasks');
-    const partial = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 59 }, (_, index) => 'task-' + index) } };
+    const partial = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 60 }, (_, index) => 'task-' + index) } };
     expect(unlockedAchievementIds(partial)).not.toContain('all-tasks');
   });
 
