@@ -19,8 +19,9 @@ test('dashboard and learning navigation persist after reload', async ({ page }) 
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Первая программа' })).toBeVisible();
   await page.getByRole('button', { name: /Завершить урок/ }).click();
-  await expect(page.getByRole('button', { name: 'Пройдено' })).toBeDisabled({ timeout: 15_000 });
+  await expect(page.locator('.toast')).toContainText('Урок отмечен как пройденный.', { timeout: 5_000 });
   await expect(page.locator('.complete-label')).toContainText('Урок завершён', { timeout: 15_000 });
+  await expect(page.locator('.lesson-complete-row .btn-completed')).toBeDisabled({ timeout: 15_000 });
   await page.reload();
   await expect(page.locator('.breadcrumbs strong')).toHaveText('Обучение', { timeout: 15_000 });
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
@@ -113,6 +114,7 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
     };
     throw new Error('Greeting program did not print the expected output: ' + JSON.stringify(diagnostic));
   }
+  await expect(page.locator('.toast')).toContainText('Задача выполнена: ожидаемый результат найден в выводе.', { timeout: 5_000 });
 
   await editor.fill("program FirstRun; begin Writeln('FIRST_RUN_OK'); end.");
   await runButton.click();
