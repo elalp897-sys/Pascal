@@ -701,3 +701,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline-colo
   .editor-completions { width:min(220px,74%); }
   .stdin-heading { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Study reminders, avatar rewards and level tags. */
+.editor-study-hint { display:flex; align-items:center; gap:12px; padding:13px 15px; border-color:rgba(224,166,91,.38); background:color-mix(in srgb,var(--surface) 88%,#d9a15d 12%); }
+.editor-study-hint > div { flex:1; min-width:0; }
+.editor-study-hint strong { color:var(--text); font-size:12px; }
+.editor-study-hint p { margin:4px 0 0; color:var(--text-2); font-size:11px; line-height:1.55; }
+.editor-study-hint .btn { flex:0 0 auto; white-space:nowrap; }
+.reward-avatar { position:relative; }
+.reward-avatar.locked { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1px; color:var(--muted); background:var(--surface-2); border:1px dashed var(--line-strong); cursor:not-allowed; opacity:.72; }
+.reward-avatar.locked small { font-size:8px; line-height:1; }
+.avatar-reward-note { margin:8px 0 0; color:var(--muted); font-size:10px; line-height:1.5; }
+.task-level.level-hard { color:#f0a28f; background:rgba(225,105,82,.12); }
+@media (max-width:680px) { .editor-study-hint { align-items:flex-start; flex-wrap:wrap; }.editor-study-hint .btn { flex:1; }.editor-study-hint .icon-btn { margin-left:auto; } }
