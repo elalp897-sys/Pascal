@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adaptConsoleInput } from './input-adapter';
+import { adaptConsoleInput, hasConsoleInput } from './input-adapter';
 
 describe('adaptConsoleInput', () => {
   it('adapts a single integer ReadLn', () => {
@@ -60,6 +60,11 @@ describe('adaptConsoleInput', () => {
     expect(result.source).toContain('a := 7;');
     expect(result.source).toContain('b := 9');
     expect(result.count).toBe(2);
+  });
+
+  it('detects executable input calls but ignores comments and strings', () => {
+    expect(hasConsoleInput("begin ReadLn(age); end.")).toBe(true);
+    expect(hasConsoleInput("begin Write('ReadLn(age)'); { ReadLn(age); } end.")).toBe(false);
   });
 
   it('rejects array elements and expressions as ReadLn arguments', () => {
