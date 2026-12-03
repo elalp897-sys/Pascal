@@ -631,7 +631,7 @@ export default function App() {
     if (previous?.name === name && previous.code === code) return current;
     return { ...current, progress: { ...current.progress, draftProgram: { id: 'editor-draft', name: name.trim() || 'Черновик', code: code.slice(0, 50_000), updatedAt: new Date().toISOString() } } };
   }), []);
-  const openEditor = (code: string, task?: { id: string; expected: string }) => { try { sessionStorage.setItem('pascal-academy-editor-code', JSON.stringify({ code })); if (task) sessionStorage.setItem('pascal-academy-active-task', JSON.stringify(task)); else sessionStorage.removeItem('pascal-academy-active-task'); } catch { /* Editor still opens with its default source if session storage is disabled. */ } navigate('editor'); };
+  const openEditor = (code: string, task?: EditorTaskContext) => { try { sessionStorage.setItem('pascal-academy-editor-code', JSON.stringify({ code })); if (task) sessionStorage.setItem('pascal-academy-active-task', JSON.stringify(task)); else sessionStorage.removeItem('pascal-academy-active-task'); if (task?.input) sessionStorage.setItem('pascal-academy-editor-input', task.input); else sessionStorage.removeItem('pascal-academy-editor-input'); } catch { /* Editor still opens with its default source if session storage is disabled. */ } navigate('editor'); };
 
   const exportData = () => {
     try {
