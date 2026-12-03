@@ -182,7 +182,7 @@ export function unlockedAchievementIds(state: AppState): string[] {
   if (solved.length >= 1) unlocked.push('first-task');
   if (solved.length >= 5) unlocked.push('five-tasks');
   if (solved.length >= 10) unlocked.push('ten-tasks');
-  if (solved.length >= 60) unlocked.push('all-tasks');
+  if (solved.length >= 61) unlocked.push('all-tasks');
   if (state.progress.streak >= 3) unlocked.push('streak-three');
   if (state.progress.savedPrograms.length >= 1) unlocked.push('first-program');
   if (state.progress.testResults.length >= 1) unlocked.push('quiz');
