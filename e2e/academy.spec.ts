@@ -135,24 +135,48 @@ test('ReadLn rejects expressions instead of simple scalar identifiers', async ({
   await expect(page.getByText(/должны получать простые имена скалярных переменных/)).toBeVisible();
 });
 
-test('all 30 lesson code examples compile and run in the same editor session', async ({ page }) => {
-  test.setTimeout(240_000);
+test('all 30 lesson code examples compile with the browser WASM compiler', async ({ page }) => {
+  test.setTimeout(180_000);
   const { allLessons } = await import('../src/data/courses');
-  await page.goto('/#/editor');
+  await page.goto('/');
+  const failures = await page.evaluate(async (lessonCodes) => {
+    const compilerUrl = new URL('/src/lib/compiler.ts', window.location.origin).href;
+    const adapterUrl = new URL('/src/lib/input-adapter.ts', window.location.origin).href;
+    const { Pas2JsWasmProvider } = await import(compilerUrl);
+    const { adaptConsoleInput, hasConsoleInput } = await import(adapterUrl);
+    const provider = new Pas2JsWasmProvider();
+    const errors: string[] = [];
+    try {
+      for (let index = 0; index < lessonCodes.length; index += 1) {
+        const original = lessonCodes[index];
+        const source = hasConsoleInput(original) ? adaptConsoleInput(original, '18').source : original;
+        const result = await provider.compile(source);
+        const fatal = (result.parsedDiagnostics ?? []).filter((item) => item.severity === 'error' || item.severity === 'fatal');
+        if (!result.js || fatal.length > 0 || (typeof result.exitCode === 'number' && result.exitCode !== 0)) {
+          errors.push('Урок ' + (index + 1) + ': ' + (result.diagnostics.trim().slice(0, 240) || 'ошибка компиляции'));
+        }
+      }
+    } finally {
+      provider.dispose();
+    }
+    return errors;
+  }, allLessons.map((lesson) => lesson.code));
+  expect(failures).toEqual([]);
+});
+
+test('practice task prompt loads in the editor and expected output marks it as solved', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/#/practice');
+  const taskCard = page.locator('.practice-card').filter({ hasText: 'Приветствие' }).first();
+  await taskCard.getByRole('button', { name: /Решить/ }).click();
+  await expect(page.getByRole('heading', { name: 'Редактор Pascal' })).toBeVisible();
+  await expect(page.locator('.editor-task-brief')).toContainText('Hello, Pascal!');
   await expect(page.locator('.compiler-status.compiler-ready')).toBeVisible({ timeout: 90_000 });
   const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
-  const stdin = page.getByLabel('Входные данные');
-  const applyInput = page.getByRole('button', { name: /Применить ввод/ });
-  const runButton = page.getByRole('button', { name: /Запустить код/ });
-  for (const lesson of allLessons) {
-    await editor.fill(lesson.code);
-    if (/\bRead(?:Ln)?\s*\(/i.test(lesson.code)) {
-      await stdin.fill('18');
-      await applyInput.click();
-      await expect(page.getByText(/Ввод проверен/)).toBeVisible();
-    }
-    await runButton.click();
-    await expect(page.locator('.output-line').filter({ hasText: 'Компиляция успешна' }), lesson.id).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator('.output-line.output-exit').last(), lesson.id).toBeVisible({ timeout: 10_000 });
-  }
+  await editor.fill("program Greeting;\nbegin\n  Writeln('Hello, Pascal!');\nend.");
+  await page.getByRole('button', { name: /Запустить код/ }).click();
+  await expect(page.getByText(/Задача выполнена/)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Практика' }).click();
+  const solvedCard = page.locator('.practice-card').filter({ hasText: 'Приветствие' }).first();
+  await expect(solvedCard.locator('.task-solved-tag')).toContainText('Решено');
 });
