@@ -144,22 +144,29 @@ test('all 30 lesson code examples compile with the browser WASM compiler', async
     const adapterUrl = new URL('/src/lib/input-adapter.ts', window.location.origin).href;
     const { Pas2JsWasmProvider } = await import(compilerUrl);
     const { adaptConsoleInput, hasConsoleInput } = await import(adapterUrl);
-    const provider = new Pas2JsWasmProvider();
-    const errors: string[] = [];
-    try {
-      for (let index = 0; index < lessonCodes.length; index += 1) {
-        const original = lessonCodes[index];
-        const source = hasConsoleInput(original) ? adaptConsoleInput(original, '18').source : original;
-        const result = await provider.compile(source);
-        const fatal = (result.parsedDiagnostics ?? []).filter((item) => item.severity === 'error' || item.severity === 'fatal');
-        if (!result.js || fatal.length > 0 || (typeof result.exitCode === 'number' && result.exitCode !== 0)) {
-          errors.push('Урок ' + (index + 1) + ': ' + (result.diagnostics.trim().slice(0, 240) || 'ошибка компиляции'));
+    const compileGroup = async (indexes: number[]) => {
+      const provider = new Pas2JsWasmProvider();
+      const errors: string[] = [];
+      try {
+        for (const index of indexes) {
+          const original = lessonCodes[index];
+          const source = hasConsoleInput(original) ? adaptConsoleInput(original, '18').source : original;
+          const result = await provider.compile(source);
+          const fatal = (result.parsedDiagnostics ?? []).filter((item) => item.severity === 'error' || item.severity === 'fatal');
+          if (!result.js || fatal.length > 0 || (typeof result.exitCode === 'number' && result.exitCode !== 0)) {
+            errors.push('Урок ' + (index + 1) + ': ' + (result.diagnostics.trim().slice(0, 240) || 'ошибка компиляции'));
+          }
         }
+      } finally {
+        provider.dispose();
       }
-    } finally {
-      provider.dispose();
-    }
-    return errors;
+      return errors;
+    };
+    const groups = [
+      lessonCodes.map((_, index) => index).filter((index) => index % 2 === 0),
+      lessonCodes.map((_, index) => index).filter((index) => index % 2 === 1),
+    ];
+    return (await Promise.all(groups.map(compileGroup))).flat();
   }, allLessons.map((lesson) => lesson.code));
   expect(failures).toEqual([]);
 });
