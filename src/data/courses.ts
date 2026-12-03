@@ -916,11 +916,12 @@ export interface PracticeTask {
   expected: string;
   hint: string;
   starter: string;
+  input?: string;
 }
 
 export const practiceTasks: PracticeTask[] = [
   { id: 'task-output', level: 'Начальный', title: 'Приветствие', description: 'program / Writeln', prompt: "Напиши программу с именем Greeting, которая выводит строку: Hello, Pascal!", expected: 'Hello, Pascal!', hint: 'Используй корректный заголовок program Greeting; и Writeln с текстом в одинарных кавычках.', starter: "program Greeting;\nbegin\n  // Напиши вывод здесь\nend." },
-  { id: 'task-input', level: 'Начальный', title: 'Знакомство', description: 'String / ReadLn', prompt: 'Считай имя в переменную типа string и выведи приветствие. В поле входных данных можно указать Alex.', expected: 'Hello, Alex!', hint: "Сначала объяви name: string;, затем ReadLn(name) и Writeln('Hello, ', name, '!').", starter: "program GreetingInput;\nvar\n  name: string;\nbegin\n  Write('Enter your name: ');\n  ReadLn(name);\n  // Выведи приветствие\nend." },
+  { id: 'task-input', level: 'Начальный', title: 'Знакомство', description: 'String / ReadLn', prompt: 'Считай имя в переменную типа string и выведи приветствие. В поле входных данных можно указать Alex.', expected: 'Hello, Alex!', hint: "Сначала объяви name: string;, затем ReadLn(name) и Writeln('Hello, ', name, '!').", input: 'Alex', starter: "program GreetingInput;\nvar\n  name: string;\nbegin\n  Write('Enter your name: ');\n  ReadLn(name);\n  // Выведи приветствие\nend." },
   { id: 'task-sum', level: 'Начальный', title: 'Сумма чисел', description: 'Integer / присваивание', prompt: 'Создай две переменные a = 17 и b = 25. Выведи их сумму.', expected: '42', hint: 'Обе переменные могут иметь тип Integer. Для присваивания используй :=.', starter: 'program SumTask;\nvar\n  a, b: integer;\nbegin\n  a := 17;\n  b := 25;\n  // Выведи сумму\nend.' },
   { id: 'task-even', level: 'Средний', title: 'Чётное или нечётное', description: 'IF / MOD', prompt: 'Проверь число 24. Выведи EVEN, если оно чётное, иначе ODD.', expected: 'EVEN', hint: 'Остаток от деления находится оператором mod. Чётное число даёт остаток 0 при делении на 2.', starter: "program EvenTask;\nvar\n  n: integer;\nbegin\n  n := 24;\n  // Добавь if / else\nend." },
   { id: 'task-loop', level: 'Средний', title: 'Сумма от 1 до 10', description: 'FOR / накопитель', prompt: 'Посчитай и выведи сумму всех целых чисел от 1 до 10.', expected: '55', hint: 'Начни sum с нуля и прибавляй к нему счётчик цикла.', starter: 'program LoopTask;\nvar\n  i, sum: integer;\nbegin\n  sum := 0;\n  // Добавь цикл for\nend.' },
