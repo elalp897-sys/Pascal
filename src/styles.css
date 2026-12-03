@@ -1145,3 +1145,155 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Editorial components: course catalogue, lesson reader, practice and workbench. */
+.modules-section, .course-list, .practice-grid, .achievement-grid, .polytech-grid { gap: 14px; }
+.module-grid { gap: 13px; }
+.module-card, .course-module, .practice-card, .achievement-card, .polytech-card,
+.settings-card, .profile-edit-card, .profile-stats-card, .quiz-panel, .daily-challenge-card,
+.xp-level-card, .editor-main-panel, .editor-output-panel, .lesson-sidebar, .lesson-article {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+  box-shadow: none; backdrop-filter: none;
+}
+.module-card, .practice-card, .achievement-card, .polytech-card { padding: 18px; }
+.module-card:hover, .practice-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.module-card-meta, .course-module-kicker, .lesson-kicker, .task-number {
+  color: var(--muted); font-size: 9px; letter-spacing: 1.1px; font-weight: 700;
+}
+.module-bar, .stat-progress, .achievement-hero-bar, .profile-progress, .xp-progress {
+  height: 5px; border-radius: 2px; background: var(--surface-3);
+}
+.module-bar i, .achievement-hero-bar i, .profile-progress i, .xp-progress i {
+  background: var(--violet); border-radius: 2px;
+}
+.learning-progress-pill, .course-banner-stats, .quiz-score-badge, .task-level,
+.task-solved-tag, .achievement-card-tag, .local-profile-badge {
+  border-radius: 4px; background: var(--surface-3); color: var(--violet);
+}
+.course-banner {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: none; padding: 24px;
+}
+.course-module { overflow: hidden; }
+.course-module-head { padding: 17px 19px; }
+.course-module-copy h3, .course-lesson-title { font-weight: 650; }
+.course-module-progress { color: var(--muted); }
+.course-lessons { border-top: 1px solid var(--line); }
+.course-lesson-row { min-height: 53px; padding: 9px 18px; border-bottom: 1px solid var(--line); }
+.course-lesson-row:last-child { border-bottom: 0; }
+.course-lesson-row:hover { background: var(--surface-2); }
+.course-lesson-number { border-radius: 5px; background: var(--surface-3); color: var(--text-2); }
+.course-lesson-row.done .course-lesson-number { color: var(--violet); }
+.lesson-layout { gap: 18px; align-items: start; }
+.lesson-sidebar { padding: 16px; position: sticky; top: 82px; }
+.lesson-nav-title { color: var(--muted); font-size: 9px; letter-spacing: 1.4px; }
+.lesson-nav-item { border-radius: 5px; padding: 9px; }
+.lesson-nav-item:hover { background: var(--surface-2); }
+.lesson-nav-item.active { background: var(--surface-3); color: var(--text); box-shadow: inset 3px 0 var(--violet); }
+.lesson-nav-number { color: var(--muted); }
+.lesson-article { padding: clamp(20px,3vw,34px); min-width: 0; }
+.lesson-meta { color: var(--muted); font-size: 10px; }
+.lesson-intro { font-size: 15px; line-height: 1.8; color: var(--text-2); }
+.lesson-body { line-height: 1.8; }
+.lesson-title-row h1 { font-size: clamp(27px,3vw,38px); letter-spacing: -1.2px; line-height: 1.1; }
+.lesson-objectives { background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; padding: 17px; }
+.lesson-objective { border-radius: 5px; background: transparent; }
+.lesson-explain-section { border-top: 1px solid var(--line); padding-top: 23px; }
+.lesson-section-heading { font-size: 19px; letter-spacing: -.5px; }
+.lesson-step { background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; }
+.lesson-step-number, .lesson-explain-number { color: var(--violet); background: var(--surface-3); border-radius: 5px; }
+.lesson-code-card, .lesson-walkthrough, .lesson-code-notes, .lesson-mistakes,
+.lesson-checkpoint, .lesson-recap, .glossary-panel {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: none;
+}
+.lesson-code-top { border-bottom: 1px solid var(--line); }
+.lesson-mistake { background: transparent; border-bottom: 1px solid var(--line); }
+.lesson-checkpoint { padding: 18px; }
+.checkpoint-option, .quiz-option { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.checkpoint-option:hover, .quiz-option:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.checkpoint-option.selected, .quiz-option.selected { border-color: var(--violet); background: color-mix(in srgb,var(--violet) 10%,var(--surface)); }
+.lesson-jump-nav { border-top: 1px solid var(--line); padding-top: 18px; }
+.practice-filter-bar { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.practice-level-filter, .segmented-tabs { border-radius: 5px; background: var(--surface-2); }
+.practice-level-filter button, .segmented-tabs button { border-radius: 4px; }
+.practice-card { display: flex; flex-direction: column; gap: 12px; }
+.practice-card-top { color: var(--muted); }
+.practice-topic { font-size: 15px; font-weight: 680; letter-spacing: -.3px; }
+.task-hint { color: var(--text-2); line-height: 1.65; }
+.quiz-panel { padding: 22px; }
+.quiz-question { border-top: 1px solid var(--line); padding: 18px 0; }
+.quiz-option { padding: 12px 14px; }
+.quiz-explanation { border-radius: 6px; background: var(--surface-2); }
+.editor-workspace { gap: 13px; align-items: stretch; }
+.editor-main-panel { overflow: hidden; }
+.editor-toolbar { min-height: 48px; background: var(--surface-2); border-bottom: 1px solid var(--line); padding: 0 14px; }
+.editor-file-label { color: var(--text-2); font-size: 11px; }
+.editor-tool-btn { border-radius: 5px; }
+.editor-tool-btn:hover { background: var(--surface-3); }
+.editor-canvas { background: #191d18; }
+:root[data-theme="light"] .editor-canvas { background: #f7f7f1; }
+.line-numbers { color: #788273; }
+.editor-footer, .editor-runbar, .output-panel-head, .output-panel-foot {
+  background: var(--surface-2); border-color: var(--line);
+}
+.editor-runbar { padding: 11px 14px; }
+.btn-run { background: var(--violet); color: #20251b; border-radius: 5px; }
+.editor-output-panel { overflow: hidden; }
+.output-tabs { border-bottom: 1px solid var(--line); }
+.output-tabs button { border-radius: 0; }
+.output-content { min-height: 150px; }
+.output-empty-icon { color: var(--muted); }
+.stdin-panel, .editor-task-brief, .editor-study-hint, .compiler-note-detail,
+.compiler-security-note, .input-limitation {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px;
+}
+.snippet-panel, .saved-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.saved-program-row { border-bottom: 1px solid var(--line); }
+.achievement-hero { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+.achievement-large-icon { border-radius: 8px; background: var(--surface-3); }
+.achievement-card.unlocked { border-color: var(--line-strong); }
+.achievement-status { color: var(--violet); }
+.profile-layout, .settings-layout { gap: 14px; align-items: start; }
+.profile-edit-card, .profile-stats-card, .settings-card { padding: 20px; }
+.profile-big-avatar { border-radius: 10px; }
+.form-field input, .form-field textarea, .form-field select,
+.settings-row input, .stdin-panel input, .editor-name-row input {
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+  border-radius: 6px; min-height: 40px;
+}
+.form-field input:focus, .form-field textarea:focus { border-color: var(--violet); }
+.avatar-picker button { border-radius: 6px; border: 1px solid var(--line); }
+.avatar-picker button.selected { border-color: var(--violet); background: var(--surface-3); }
+.privacy-callout, .backup-summary { background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; }
+.settings-card-head { border-bottom: 1px solid var(--line); padding-bottom: 13px; }
+.settings-card-icon { border-radius: 6px; background: var(--surface-3); color: var(--violet); }
+.settings-row { border-bottom: 1px solid var(--line); padding: 13px 0; }
+.settings-row:last-child { border-bottom: 0; }
+.theme-choice { border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); }
+.theme-choice.active { border-color: var(--violet); box-shadow: inset 0 0 0 1px var(--violet); }
+.switch { border-radius: 20px; background: var(--line-strong); }
+.switch.on { background: var(--violet); }
+.danger-zone { border: 1px solid #76504a; border-radius: 8px; background: transparent; }
+.btn-danger { border-radius: 5px; }
+.toast { border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.polytech-hero { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+.polytech-points-badge { border-radius: 5px; background: var(--surface-3); color: var(--violet); }
+.polytech-card { padding: 19px; }
+.polytech-leader-row { border-bottom: 1px solid var(--line); }
+.polytech-leader-row.is-current { background: var(--surface-2); }
+.polytech-rank-number { color: var(--muted); }
+.polytech-diff-row { border-bottom: 1px solid var(--line); }
+.polytech-diff-row.different { background: rgba(197,214,107,.07); }
+.polytech-bug-code { border-radius: 6px; background: #191d18; }
+:root[data-theme="light"] .polytech-bug-code { background: #f4f4ec; }
+.empty-state { background: transparent; border: 1px dashed var(--line-strong); border-radius: 9px; }
+@media (max-width: 760px) {
+  .lesson-layout { grid-template-columns: 1fr; }
+  .lesson-sidebar { position: static; }
+  .lesson-article { padding: 20px 16px; }
+  .editor-workspace { grid-template-columns: 1fr; }
+  .course-banner { padding: 18px; }
+  .profile-layout, .settings-layout { grid-template-columns: 1fr; }
+}
