@@ -326,7 +326,21 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
   const [code, setCode] = useState(() => { try { const queued = sessionStorage.getItem('pascal-academy-editor-code'); const parsed = queued ? JSON.parse(queued) as { code?: string } : null; if (queued) sessionStorage.removeItem('pascal-academy-editor-code'); return parsed?.code || state.progress.draftProgram?.code || queued || starterCode; } catch { return state.progress.draftProgram?.code || starterCode; } });
   const [programName, setProgramName] = useState(() => state.progress.draftProgram?.name || 'Моя первая программа');
   const [output, setOutput] = useState<RunOutput[]>([]);
-  const [stdin, setStdin] = useState('');
+  const [stdin, setStdin] = useState(() => { try { const value = sessionStorage.getItem('pascal-academy-editor-input') || ''; sessionStorage.removeItem('pascal-academy-editor-input'); return value; } catch { return ''; } });
+  const [stdinReady, setStdinReady] = useState(false);
+  const [diagnosticLine, setDiagnosticLine] = useState<number | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggestionStart, setSuggestionStart] = useState<number | null>(null);
+  const [showTaskHint, setShowTaskHint] = useState(false);
+  const [editorPreferences] = useState(() => {
+    try {
+      return {
+        autocomplete: localStorage.getItem('pascal-academy-autocomplete') !== 'false',
+        syntaxHighlight: localStorage.getItem('pascal-academy-syntax-highlight') !== 'false',
+        fontSize: Math.min(20, Math.max(10, Number(localStorage.getItem('pascal-academy-editor-font-size')) || 12)),
+      };
+    } catch { return { autocomplete: true, syntaxHighlight: true, fontSize: 12 }; }
+  });
   const [compilerStatus, setCompilerStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [compilerVersion, setCompilerVersion] = useState('');
   const [busy, setBusy] = useState(false);
@@ -334,7 +348,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
   const [showSaved, setShowSaved] = useState(false);
   const [showSnippets, setShowSnippets] = useState(false);
   const [showCompilerNote, setShowCompilerNote] = useState(false);
-  const [activeTask, setActiveTask] = useState<{ id: string; expected: string } | null>(() => { try { const raw = sessionStorage.getItem('pascal-academy-active-task'); if (!raw) return null; sessionStorage.removeItem('pascal-academy-active-task'); return JSON.parse(raw) as { id: string; expected: string }; } catch { return null; } });
+  const [activeTask, setActiveTask] = useState<EditorTaskContext | null>(() => { try { const raw = sessionStorage.getItem('pascal-academy-active-task'); if (!raw) return null; sessionStorage.removeItem('pascal-academy-active-task'); return JSON.parse(raw) as EditorTaskContext; } catch { return null; } });
   const providerRef = useRef<Pas2JsWasmProvider | null>(null);
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const lineCount = Math.max(1, code.split('\n').length);
@@ -363,16 +377,24 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
 
   const run = async () => {
     if (busy) return;
+    if (/\bread(?:ln)?\s*\(/i.test(code) && !stdinReady) {
+      onToast('Для Read/ReadLn заполни входные данные и нажми «Применить ввод».', 'info');
+      return;
+    }
     if (code.trim().length === 0) { onToast('Добавь код перед запуском.', 'info'); return; }
     if (new TextEncoder().encode(code).byteLength > 50_000) { onToast('Лимит исходного кода — 50 КБ.', 'error'); return; }
     const provider = providerRef.current;
     if (!provider) { onToast('Компилятор ещё не готов.', 'info'); return; }
-    setBusy(true); setOutput([]); setActiveTab('output');
+    setBusy(true); setOutput([]); setActiveTab('output'); setDiagnosticLine(null); setSuggestions([]);
     setOutput([{ type: 'stdout', text: 'Компиляция...' }]);
     try {
       const adapted = adaptConsoleInput(code, stdin);
       const result = await provider.compile(adapted.source);
       const diagnostics = (result.parsedDiagnostics ?? []).filter((item) => item.severity === 'error' || item.severity === 'fatal');
+      const firstDiagnostic = diagnostics[0] as Record<string, unknown> | undefined;
+      const parsedLine = Number(firstDiagnostic?.line ?? firstDiagnostic?.row ?? firstDiagnostic?.lineNumber);
+      const errorLine = Number.isInteger(parsedLine) && parsedLine > 0 ? parsedLine : extractDiagnosticLine(result.diagnostics);
+      if (!result.js || diagnostics.length > 0 || (typeof result.exitCode === 'number' && result.exitCode !== 0)) setDiagnosticLine(errorLine);
       if (!result.js || diagnostics.length > 0 || (typeof result.exitCode === 'number' && result.exitCode !== 0)) {
         const lines = result.diagnostics.trim().split('\n').filter(Boolean);
         setOutput([{ type: 'stderr', text: lines.slice(-14).join('\n') || 'Компиляция завершилась с ошибкой.' }]);
@@ -386,17 +408,19 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
       setOutput((current) => current.filter((item) => item.text !== 'Компиляция...'));
       if (activeTask) {
         const actual = runLines.filter((line) => line.type === 'stdout').map((line) => line.text.trim()).join('\n');
-        if (actual.split('\n').some((line) => line.trim() === activeTask.expected.trim())) {
+        if (activeTask.expected && actual.split('\n').some((line) => line.trim() === activeTask.expected.trim())) {
           onTaskSolved(activeTask.id);
           onToast('Задача выполнена: ожидаемый результат найден в выводе.', 'success');
           setActiveTask(null);
-        } else {
+        } else if (activeTask.expected) {
           onToast('Код запущен, но ожидаемый результат пока не найден в выводе.', 'info');
         }
       }
     } catch (error) {
-      setOutput([{ type: 'stderr', text: error instanceof Error ? error.message : 'Неизвестная ошибка компилятора.' }]);
-      setCompilerStatus('error');
+      const message = error instanceof Error ? error.message : 'Неизвестная ошибка компилятора.';
+      setOutput([{ type: 'stderr', text: message }]);
+      setDiagnosticLine(extractDiagnosticLine(message));
+      if (/компилятор|worker|wasm/i.test(message)) setCompilerStatus('error');
     } finally { setBusy(false); }
   };
 
