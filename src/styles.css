@@ -663,3 +663,41 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline-colo
 .loading-bar i { background: linear-gradient(90deg,var(--violet),var(--cyan)); }
 :root[data-theme="light"] .hero-chip { color: #31392b; background: rgba(255,255,255,.82); border-color: rgba(55,81,220,.13); }
 :root[data-theme="light"] .hero-chip svg { color: #3751dc; }
+
+
+/* Pascal Academy editor improvements: visible task context, syntax colors and completion list. */
+.lesson-jump-nav { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0 20px; position:sticky; top:72px; z-index:5; padding:8px; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--surface) 92%,transparent); backdrop-filter:blur(14px); }
+.lesson-jump-nav button { display:inline-flex; align-items:center; gap:7px; padding:8px 11px; border:1px solid var(--line); border-radius:8px; color:var(--text-2); background:var(--surface-2); font-size:11px; font-weight:700; cursor:pointer; }
+.lesson-jump-nav button:hover { color:var(--text); border-color:var(--violet); }
+#lesson-material, #lesson-practice { scroll-margin-top:135px; }
+.editor-task-brief { padding:17px 19px; border-radius:15px; border-color:color-mix(in srgb,var(--violet) 28%,var(--line)); }
+.editor-task-brief-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.editor-task-brief-heading > span { display:flex; align-items:center; gap:8px; color:var(--violet); font-size:10px; font-weight:800; letter-spacing:.08em; }
+.editor-task-brief h2 { margin:11px 0 6px; font-size:17px; }
+.editor-task-brief p { margin:0; color:var(--text-2); font-size:12px; line-height:1.7; }
+.editor-task-hint { margin-top:11px; padding:11px 13px; border-radius:10px; background:var(--surface-2); color:var(--text-2); font-size:11px; line-height:1.65; }
+.editor-canvas { position:relative; }
+.editor-highlight { position:absolute; z-index:0; top:0; left:43px; right:0; height:100%; min-height:335px; margin:0; padding:16px 14px; overflow:hidden; color:#e9eee5; background:transparent; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-weight:400; line-height:1.8; letter-spacing:normal; white-space:pre; pointer-events:none; tab-size:2; }
+.editor-canvas textarea { position:relative; z-index:1; background:transparent!important; color:transparent!important; -webkit-text-fill-color:transparent; caret-color:#d9f36a; }
+.editor-canvas textarea::selection { color:transparent; background:rgba(217,243,106,.22); }
+.syntax-keyword { color:#d5f17e; font-weight:700; }
+.syntax-builtin { color:#8ed8d0; }
+.syntax-string { color:#e6b987; }
+.syntax-number { color:#c7a8ff; }
+.syntax-comment { color:#7f8b86; font-style:italic; }
+.line-numbers .error-line { color:#fff0ed; background:rgba(235,92,82,.35); border-radius:4px; font-weight:800; }
+.editor-highlight .error-line { display:block; margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px; background:rgba(235,92,82,.12); box-shadow:inset 3px 0 #f07970; }
+.editor-completions { position:absolute; z-index:8; top:8px; right:9px; display:flex; flex-direction:column; width:min(245px,55%); max-height:220px; overflow:auto; padding:5px; border:1px solid rgba(217,243,106,.28); border-radius:11px; background:#20272a; box-shadow:0 12px 35px rgba(0,0,0,.4); }
+.editor-completions button { display:flex; align-items:center; gap:8px; min-height:31px; padding:5px 8px; border:0; border-radius:6px; color:#e8eee1; background:transparent; text-align:left; font:11px ui-monospace,Consolas,monospace; cursor:pointer; }
+.editor-completions button:hover { background:rgba(217,243,106,.13); }
+.editor-completions button > span { margin-left:auto; color:#aab59d; font:9px ui-sans-serif,system-ui; }
+.stdin-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.input-apply-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid var(--line-strong); border-radius:8px; color:var(--text); background:var(--surface-2); font-size:10px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.input-apply-btn.applied { color:#a8e7c2; border-color:rgba(93,190,135,.4); background:rgba(93,190,135,.1); }
+.stdin-help { color:var(--muted); font-size:9px; line-height:1.5; }
+@media (max-width:680px) {
+  .lesson-jump-nav { position:static; }
+  .editor-task-brief { padding:14px; }
+  .editor-completions { width:min(220px,74%); }
+  .stdin-heading { align-items:flex-start; flex-direction:column; }
+}
