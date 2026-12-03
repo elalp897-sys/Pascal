@@ -48,4 +48,23 @@ describe('adaptConsoleInput', () => {
   it('reports missing values clearly', () => {
     expect(() => adaptConsoleInput('var a, b: integer; begin ReadLn(a, b); end.', '10')).toThrow('Не хватает входных данных');
   });
+
+  it('accepts Read with simple scalar identifiers', () => {
+    const result = adaptConsoleInput('var age: integer; begin Read(age); Writeln(age); end.', '18');
+    expect(result.source).toContain('age := 18;');
+    expect(result.count).toBe(1);
+  });
+
+  it('accepts case-insensitive ReadLn with two scalar identifiers', () => {
+    const result = adaptConsoleInput('var a, b: integer; begin readln(a, b); end.', '7 9');
+    expect(result.source).toContain('a := 7;');
+    expect(result.source).toContain('b := 9');
+    expect(result.count).toBe(2);
+  });
+
+  it('rejects array elements and expressions as ReadLn arguments', () => {
+    expect(() => adaptConsoleInput('var a: integer; begin ReadLn(a + 1); end.', '12')).toThrow('простые имена скалярных переменных');
+    expect(() => adaptConsoleInput('var a: array[1..3] of integer; begin ReadLn(a[1]); end.', '12')).toThrow('простые имена скалярных переменных');
+  });
+
 });
