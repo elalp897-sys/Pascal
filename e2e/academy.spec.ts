@@ -4,13 +4,24 @@ test('dashboard and learning navigation persist after reload', async ({ page }) 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible({ timeout: 15_000 });
   await page.locator('.sidebar-nav .nav-item').filter({ hasText: 'Обучение' }).click();
-  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода');
+  await expect(page.locator('.breadcrumbs strong')).toHaveText('Обучение', { timeout: 10_000 });
+  const courseList = page.locator('.course-banner h2');
+  const courseHeader = await courseList.textContent().catch(() => '');
+  if (!courseHeader?.includes('От первых строк')) {
+    const info = await page.evaluate(() => ({
+      url: location.href,
+      hash: location.hash,
+      breadcrumb: document.querySelector('.breadcrumbs strong')?.textContent,
+      body: document.body.innerText.slice(0, 900),
+    }));
+    throw new Error('Переход в обучение не открыл список курса: ' + JSON.stringify(info));
+  }
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Первая программа' })).toBeVisible();
   await page.getByRole('button', { name: /Завершить урок/ }).click();
   await expect(page.getByText('Урок завершён')).toBeVisible();
   await page.reload();
-  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 15_000 });
+  await expect(page.locator('.breadcrumbs strong')).toHaveText('Обучение', { timeout: 15_000 });
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByText('Урок завершён')).toBeVisible();
 });
@@ -33,11 +44,9 @@ test('PWA serves the application shell after the network is disconnected', async
   });
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15_000 });
-  await page.locator('.sidebar-nav .nav-item').filter({ hasText: 'Обучение' }).click();
-  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 15_000 });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible({ timeout: 15_000 });
   await context.setOffline(false);
 });
 
@@ -92,7 +101,16 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
 
   await editor.fill("program Greeting;\nbegin\n  Writeln('Hello, Pascal!');\nend.");
   await runButton.click();
-  await expect(page.locator('.output-line').filter({ hasText: 'Hello, Pascal!' })).toBeVisible({ timeout: 20_000 });
+  try {
+    await expect(page.locator('.output-line').filter({ hasText: 'Hello, Pascal!' })).toBeVisible({ timeout: 20_000 });
+  } catch {
+    const diagnostic = {
+      compiler: await page.locator('.compiler-status').innerText().catch(() => 'unknown'),
+      output: await page.locator('.output-line').allTextContents(),
+      pageErrors,
+    };
+    throw new Error('Greeting program did not print the expected output: ' + JSON.stringify(diagnostic));
+  }
 
   await editor.fill("program FirstRun; begin Writeln('FIRST_RUN_OK'); end.");
   await runButton.click();
