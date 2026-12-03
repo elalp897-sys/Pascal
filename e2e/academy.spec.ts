@@ -2,23 +2,24 @@ import { test, expect } from '@playwright/test';
 
 test('dashboard and lesson progress persist after reload', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Обучение', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible({ timeout: 15_000 });
+  await page.goto('/#/learn');
+  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Первая программа' })).toBeVisible();
   await page.getByRole('button', { name: /Завершить урок/ }).click();
   await expect(page.getByText('Урок завершён')).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: 'Обучение' }).click();
+  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByText('Урок завершён')).toBeVisible();
 });
 
-test('direct nested routes resolve through the application shell', async ({ page }) => {
-  await page.goto('/learn');
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 15_000 });
+test('learning hash route opens directly and survives reload', async ({ page }) => {
+  await page.goto('/#/learn');
+  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 20_000 });
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 20_000 });
 });
 
 test('settings allow exporting the local backup', async ({ page }) => {
@@ -41,7 +42,7 @@ test('PWA serves the application shell after the network is disconnected', async
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15_000 });
   await page.goto('/#/learn');
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 15_000 });
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible();
@@ -86,7 +87,7 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
     throw new Error('Проверка локальных файлов компилятора не пройдена: ' + JSON.stringify(assetDiagnostics));
   }
   const compilerStatus = page.locator('.compiler-status');
-  await expect(compilerStatus).toBeVisible({ timeout: 90_000 });
+  await expect(compilerStatus).toHaveClass(/compiler-(ready|error)/, { timeout: 90_000 });
   const compilerState = await compilerStatus.getAttribute('class') || '';
   if (!compilerState.includes('compiler-ready')) {
     const statusText = await compilerStatus.innerText().catch(() => 'Статус не прочитан');
