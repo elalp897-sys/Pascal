@@ -29,6 +29,29 @@ const navItems: Array<{ id: Page; label: string; icon: typeof Home; group: strin
 const avatarOptions = ['🧑‍💻', '👩‍💻', '🦊', '🐼', '🦉', '🐸', '🚀', '🤖'];
 const starterCode = "program Hello;\nbegin\n  Writeln('Привет, Pascal Academy!');\nend.";
 
+type EditorTaskContext = { id: string; expected: string; title?: string; prompt?: string; hint?: string; input?: string };
+const pascalCompletions = ['program', 'var', 'const', 'type', 'begin', 'end', 'if', 'then', 'else', 'case', 'of', 'for', 'to', 'downto', 'do', 'while', 'repeat', 'until', 'procedure', 'function', 'integer', 'real', 'boolean', 'string', 'char', 'array', 'Write', 'Writeln', 'Read', 'ReadLn', 'mod', 'div', 'and', 'or', 'not', 'true', 'false'];
+const pascalKeywordSet = new Set(['program', 'var', 'const', 'type', 'begin', 'end', 'if', 'then', 'else', 'case', 'of', 'for', 'to', 'downto', 'do', 'while', 'repeat', 'until', 'procedure', 'function', 'array', 'record', 'set', 'with', 'uses', 'unit', 'interface', 'implementation']);
+const pascalBuiltinSet = new Set(['write', 'writeln', 'read', 'readln', 'integer', 'longint', 'smallint', 'byte', 'word', 'real', 'double', 'boolean', 'string', 'char', 'abs', 'sqr', 'sqrt', 'round', 'trunc', 'ord', 'chr', 'length', 'copy', 'pos', 'inc', 'dec']);
+function renderPascalLine(line: string): ReactNode {
+  const pattern = /(\/\/.*|\{[^}]*\}|\(\*.*?\*\)|'(?:''|[^'])*'|\b[A-Za-z_][A-Za-z0-9_]*\b|\b\d+(?:\.\d+)?\b|:=|<=|>=|<>)/g;
+  return line.split(pattern).map((part, index) => {
+    if (!part) return null;
+    const lower = part.toLowerCase();
+    const className = part.startsWith('//') || part.startsWith('{') || part.startsWith('(*') ? 'syntax-comment'
+      : part.startsWith("'") ? 'syntax-string'
+      : /^\d/.test(part) ? 'syntax-number'
+      : pascalKeywordSet.has(lower) ? 'syntax-keyword'
+      : pascalBuiltinSet.has(lower) ? 'syntax-builtin' : '';
+    return className ? <span className={className} key={index}>{part}</span> : part;
+  });
+}
+function extractDiagnosticLine(message: string): number | null {
+  const match = /\((\d+),\s*\d+\)/.exec(message) ?? /(?:line|строк[еаи])\s*(\d+)/i.exec(message) ?? /:(\d+):\d+/.exec(message);
+  return match ? Number(match[1]) : null;
+}
+
+
 function readPageFromLocation(): Page | null {
   const allowed: Page[] = ['dashboard', 'learn', 'practice', 'editor', 'achievements', 'profile', 'settings'];
   const hashKey = window.location.hash.replace(/^#\/?/, '').split('/')[0] as Page;
