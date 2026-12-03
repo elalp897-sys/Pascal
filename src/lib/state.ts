@@ -175,12 +175,14 @@ export function unlockedAchievementIds(state: AppState): string[] {
   const completed = state.progress.completedLessons;
   const solved = state.progress.solvedTasks;
   const basicLessons = ['hello', 'structure', 'output'];
-  const taskIds = ['task-output', 'task-sum', 'task-even', 'task-loop'];
+  const taskIds = ['task-output', 'task-input', 'task-sum', 'task-even', 'task-loop', 'task-array', 'task-maximum', 'task-factorial', 'task-divisors', 'task-digit-sum', 'task-fibonacci', 'task-search-array'];
   const unlocked: string[] = [];
   if (completed.length >= 1) unlocked.push('first-lesson');
   if (completed.length >= 5) unlocked.push('five-lessons');
   if (basicLessons.every((id) => completed.includes(id))) unlocked.push('all-basics');
   if (solved.length >= 1) unlocked.push('first-task');
+  if (solved.length >= 5) unlocked.push('five-tasks');
+  if (solved.length >= 10) unlocked.push('ten-tasks');
   if (taskIds.every((id) => solved.includes(id))) unlocked.push('all-tasks');
   if (state.progress.streak >= 3) unlocked.push('streak-three');
   if (state.progress.savedPrograms.length >= 1) unlocked.push('first-program');
