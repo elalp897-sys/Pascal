@@ -5,7 +5,7 @@ describe('Pascal Academy curriculum', () => {
   it('contains the complete beginner learning route', () => {
     expect(modules).toHaveLength(9);
     expect(allLessons).toHaveLength(30);
-    expect(practiceTasks.length).toBeGreaterThanOrEqual(60);
+    expect(practiceTasks).toHaveLength(60);
     expect(pascalGlossary).toHaveLength(27);
     expect(allLessons.map((lesson) => lesson.id)).toContain('input-output');
     expect(allLessons.map((lesson) => lesson.id)).toContain('scope');
@@ -26,7 +26,7 @@ describe('Pascal Academy curriculum', () => {
   });
 
   it('provides two practice tasks for every lesson', () => {
-    expect(practiceTasks.length).toBeGreaterThanOrEqual(allLessons.length * 2);
+    expect(practiceTasks).toHaveLength(allLessons.length * 2);
     expect(new Set(practiceTasks.map((task) => task.id)).size).toBe(practiceTasks.length);
     for (const task of practiceTasks) {
       expect(task.starter.trim(), task.id).not.toBe('');
