@@ -322,13 +322,15 @@ function PracticePage({ state, onQuizComplete, openEditor }: { state: AppState; 
   </div>;
 }
 
-function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave }: { state: AppState; updatePrograms: (programs: SavedProgram[]) => void; onToast: (message: string, type?: 'success' | 'error' | 'info') => void; onTaskSolved: (id: string) => void; onDraftSave: (name: string, code: string) => void }) {
+function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave, onOpenLesson }: { state: AppState; updatePrograms: (programs: SavedProgram[]) => void; onToast: (message: string, type?: 'success' | 'error' | 'info') => void; onTaskSolved: (id: string) => void; onDraftSave: (name: string, code: string) => void; onOpenLesson: (lessonId: string) => void }) {
   const [code, setCode] = useState(() => { try { const queued = sessionStorage.getItem('pascal-academy-editor-code'); const parsed = queued ? JSON.parse(queued) as { code?: string } : null; if (queued) sessionStorage.removeItem('pascal-academy-editor-code'); return parsed?.code || state.progress.draftProgram?.code || queued || starterCode; } catch { return state.progress.draftProgram?.code || starterCode; } });
   const [programName, setProgramName] = useState(() => state.progress.draftProgram?.name || 'Моя первая программа');
   const [output, setOutput] = useState<RunOutput[]>([]);
   const [stdin, setStdin] = useState(() => { try { const value = sessionStorage.getItem('pascal-academy-editor-input') || ''; sessionStorage.removeItem('pascal-academy-editor-input'); return value; } catch { return ''; } });
   const [stdinReady, setStdinReady] = useState(false);
   const [diagnosticLine, setDiagnosticLine] = useState<number | null>(null);
+  const [consecutiveErrors, setConsecutiveErrors] = useState(() => { try { return Number(sessionStorage.getItem('pascal-academy-consecutive-errors')) || 0; } catch { return 0; } });
+  useEffect(() => { try { sessionStorage.setItem('pascal-academy-consecutive-errors', String(consecutiveErrors)); } catch { /* Optional session counter. */ } }, [consecutiveErrors]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [suggestionStart, setSuggestionStart] = useState<number | null>(null);
   const [showTaskHint, setShowTaskHint] = useState(false);
@@ -396,6 +398,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
       const errorLine = Number.isInteger(parsedLine) && parsedLine > 0 ? parsedLine : extractDiagnosticLine(result.diagnostics);
       if (!result.js || diagnostics.length > 0 || (typeof result.exitCode === 'number' && result.exitCode !== 0)) setDiagnosticLine(errorLine);
       if (!result.js || diagnostics.length > 0 || (typeof result.exitCode === 'number' && result.exitCode !== 0)) {
+        setConsecutiveErrors((value) => value + 1);
         const lines = result.diagnostics.trim().split('\n').filter(Boolean);
         setOutput([{ type: 'stderr', text: lines.slice(-14).join('\n') || 'Компиляция завершилась с ошибкой.' }]);
         setActiveTab('diagnostics');
@@ -406,6 +409,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
       const runLines: RunOutput[] = [];
       await executeCompiledProgram(result.js, (item) => { runLines.push(item); setOutput((current) => [...current.filter((entry) => entry.text !== 'Компиляция...'), item]); }, 2500);
       setOutput((current) => current.filter((item) => item.text !== 'Компиляция...'));
+      setConsecutiveErrors(0);
       if (activeTask) {
         const actual = runLines.filter((line) => line.type === 'stdout').map((line) => line.text.trim()).join('\n');
         if (activeTask.expected && actual.split('\n').some((line) => line.trim() === activeTask.expected.trim())) {
@@ -417,6 +421,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
         }
       }
     } catch (error) {
+      setConsecutiveErrors((value) => value + 1);
       const message = error instanceof Error ? error.message : 'Неизвестная ошибка компилятора.';
       setOutput([{ type: 'stderr', text: message }]);
       setDiagnosticLine(extractDiagnosticLine(message));
@@ -472,6 +477,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Не удалось проверить входные данные.';
       setDiagnosticLine(extractDiagnosticLine(message));
+      setConsecutiveErrors((value) => value + 1);
       setActiveTab('output');
       onToast(message, 'error');
     }
@@ -495,6 +501,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
     <div className="compiler-security-note"><ShieldCheck size={16} /><span><strong>Локальное выполнение.</strong> Исходный код не отправляется на сервер. Компиляция и запуск выполняются в отдельных Worker; запуск изолирован sandbox iframe и ограничен по времени.</span><button onClick={() => setShowCompilerNote((value) => !value)}>{showCompilerNote ? 'Скрыть' : 'Подробнее'}</button></div>
     {showCompilerNote && <div className="compiler-note-detail">Используется Free Pascal pas2js 3.3.1 в WebAssembly. Для учебных программ Read(x), ReadLn(x), Read(a, b) и ReadLn(a, b) поддерживаются через поле входных данных. Значения подставляются перед компиляцией. Это ограниченный учебный адаптер, а не полноценный интерактивный stdin FPC. Ограничение времени выполнения — 2,5 секунды; размер исходника — 50 КБ.</div>}
     {activeTask && <section className="editor-task-brief surface-card"><div className="editor-task-brief-heading"><span><ClipboardCheck size={15} /> ЗАДАНИЕ В РЕДАКТОРЕ</span><button className="text-action" onClick={() => setShowTaskHint((value) => !value)}>{showTaskHint ? 'Скрыть подсказку' : 'Показать подсказку'} <Lightbulb size={14} /></button></div><h2>{activeTask.title || 'Практическое задание'}</h2><p>{activeTask.prompt || 'Выполни задание в редакторе и проверь результат.'}</p>{showTaskHint && activeTask.hint && <div className="editor-task-hint">{activeTask.hint}</div>}</section>}
+    {consecutiveErrors >= 5 && <section className="editor-study-hint surface-card"><div><strong>Пять ошибок подряд</strong><p>Похоже, эту тему стоит повторить. Перечитай подходящий урок и попробуй снова.</p></div><button className="btn btn-secondary" onClick={() => { const line = diagnosticLine ? (code.split('\n')[diagnosticLine - 1] || '') : code; const topic = /\bread(?:ln)?\b/i.test(line) ? 'scalar-input' : /\barray\b|\[[^]]+\]/i.test(line) ? 'array-search' : /\b(for|while|repeat)\b/i.test(line) ? 'nested-loops' : /\b(if|and|or|not)\b/i.test(line) ? 'compound-conditions' : 'debugging'; onOpenLesson(topic); }}><BookOpen size={14} /> Перечитать урок</button><button className="icon-btn" aria-label="Скрыть подсказку" onClick={() => setConsecutiveErrors(0)}><X size={15} /></button></section>}
     <div className="editor-workspace">
       <div className="editor-main-panel surface-card">
         <div className="editor-toolbar"><div className="editor-file-label"><div className="file-icon"><FileCode2 size={16} /></div><div><strong>{programName || 'untitled.pas'}</strong><small>Pascal source · UTF-8</small></div></div><div className="editor-toolbar-actions"><button className={`editor-tool-btn ${showSnippets ? 'selected' : ''}`} onClick={() => setShowSnippets((value) => !value)}><Plus size={14} /> Вставки</button><button className={`editor-tool-btn ${showSaved ? 'selected' : ''}`} onClick={() => setShowSaved((value) => !value)}><BookMarked size={14} /> Мои файлы <span>{state.progress.savedPrograms.length}</span></button><button className="editor-tool-btn" onClick={saveProgram}><Save size={14} /> Сохранить</button></div></div>
@@ -696,7 +703,7 @@ export default function App() {
           {page === 'dashboard' && <Dashboard state={state} navigate={navigate} onSelectLesson={setSelectedLesson} />}
           {page === 'learn' && <LearnPage state={state} onComplete={completeLesson} selectedLesson={selectedLesson} setSelectedLesson={setSelectedLesson} navigateEditor={openEditor} />}
           {page === 'practice' && <PracticePage state={state} onQuizComplete={(score, total) => setState((current) => ({ ...current, progress: { ...current.progress, testResults: [...current.progress.testResults, { id: crypto.randomUUID(), score, total, completedAt: new Date().toISOString() }] } }))} openEditor={openEditor} />}
-          {page === 'editor' && <CodeEditor state={state} updatePrograms={updatePrograms} onToast={showToast} onDraftSave={saveDraft} onTaskSolved={(id) => setState((current) => ({ ...current, progress: { ...current.progress, solvedTasks: current.progress.solvedTasks.includes(id) ? current.progress.solvedTasks : [...current.progress.solvedTasks, id] } }))} />}
+          {page === 'editor' && <CodeEditor state={state} updatePrograms={updatePrograms} onToast={showToast} onDraftSave={saveDraft} onOpenLesson={(lessonId) => { setSelectedLesson(lessonId); navigate('learn'); }} onTaskSolved={(id) => setState((current) => ({ ...current, progress: { ...current.progress, solvedTasks: current.progress.solvedTasks.includes(id) ? current.progress.solvedTasks : [...current.progress.solvedTasks, id] } }))} />}
           {page === 'achievements' && <AchievementsPage state={state} />}
           {page === 'profile' && <ProfilePage state={state} updateProfile={updateProfile} onToast={showToast} />}
           {page === 'settings' && <SettingsPage settings={settings} setSettings={setSettings} state={state} onExport={exportData} onImport={importData} onClear={clearData} onToast={showToast} />}
