@@ -715,3 +715,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline-colo
 .avatar-reward-note { margin:8px 0 0; color:var(--muted); font-size:10px; line-height:1.5; }
 .task-level.level-hard { color:#f0a28f; background:rgba(225,105,82,.12); }
 @media (max-width:680px) { .editor-study-hint { align-items:flex-start; flex-wrap:wrap; }.editor-study-hint .btn { flex:1; }.editor-study-hint .icon-btn { margin-left:auto; } }
+
+
+/* Practice navigation for the expanded course library. */
+.practice-filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px; border:1px solid var(--line); border-radius:13px; background:var(--surface); }
+.practice-filter-bar > input { flex:1 1 190px; min-width:150px; height:36px; padding:0 12px; border:1px solid var(--line); border-radius:8px; color:var(--text); background:var(--surface-2); outline:none; font-size:11px; }
+.practice-filter-bar > input:focus { border-color:var(--violet); }
+.practice-filter-bar > span { color:var(--muted); font-size:10px; white-space:nowrap; }
+.practice-level-filter { display:flex; flex-wrap:wrap; gap:4px; }
+.practice-level-filter button { padding:7px 9px; border:1px solid transparent; border-radius:7px; color:var(--muted); background:transparent; font-size:10px; cursor:pointer; }
+.practice-level-filter button.active { color:var(--text); border-color:var(--line-strong); background:var(--surface-2); }
+@media (max-width:680px) { .practice-filter-bar { align-items:stretch; flex-direction:column; }.practice-filter-bar > input { width:100%; }.practice-filter-bar > span { align-self:flex-end; } }
