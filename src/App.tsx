@@ -721,7 +721,7 @@ export default function App() {
   const [settings, setSettingsState] = useState<UiSettings>(initialSettings);
   const [state, setState] = useState<AppState>(createDefaultState());
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useEffect(() => { stateRef.current = state; }, [state]);
   const [hydrated, setHydrated] = useState(false);
   const [storageFailed, setStorageFailed] = useState(false);
   const [selectedLesson, setSelectedLesson] = useState<string | null>(null);
