@@ -360,6 +360,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
   useEffect(() => { try { sessionStorage.setItem('pascal-academy-consecutive-errors', String(consecutiveErrors)); } catch { /* Optional session counter. */ } }, [consecutiveErrors]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [suggestionStart, setSuggestionStart] = useState<number | null>(null);
+  const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(0);
   const [showTaskHint, setShowTaskHint] = useState(false);
   const [editorPreferences] = useState(() => {
     try {
@@ -485,17 +486,19 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
     setCode(updated);
     setSuggestions([]);
     setSuggestionStart(null);
+    setSelectedSuggestionIndex(0);
     setDiagnosticLine(null);
     setStdinReady(false);
     requestAnimationFrame(() => { editor.focus(); editor.setSelectionRange(start + value.length, start + value.length); });
   };
   const updateSuggestions = (value: string, caret: number) => {
-    if (!editorPreferences.autocomplete) { setSuggestions([]); return; }
+    if (!editorPreferences.autocomplete) { setSuggestions([]); setSuggestionIndex(0); setSuggestionStart(null); return; }
     const match = /([A-Za-z_]\w*)$/.exec(value.slice(0, caret));
-    if (!match || match[1].length < 2) { setSuggestions([]); setSuggestionStart(null); return; }
+    if (!match || match[1].length < 2) { setSuggestions([]); setSuggestionIndex(0); setSuggestionStart(null); return; }
     const query = match[1].toLowerCase();
     const found = pascalCompletions.filter((item) => item.toLowerCase().startsWith(query) && item.toLowerCase() !== query).slice(0, 7);
     setSuggestions(found);
+    setSuggestionIndex(0);
     setSuggestionStart(found.length ? caret - match[1].length : null);
   };
   const applyInput = () => {
@@ -514,9 +517,38 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
     }
   };
   const handleEditorKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Tab' && suggestions.length > 0) { event.preventDefault(); acceptSuggestion(suggestions[0]); return; }
-    if (event.key === 'Escape') { setSuggestions([]); return; }
-    if (event.key === 'Tab') { event.preventDefault(); insertSnippet('  '); }
+    if (suggestions.length > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      setSuggestionIndex((current) => (current + direction + suggestions.length) % suggestions.length);
+      return;
+    }
+    if (suggestions.length > 0 && (event.key === 'Tab' || event.key === 'Enter')) {
+      event.preventDefault();
+      acceptSuggestion(suggestions[selectedSuggestionIndex] ?? suggestions[0]);
+      return;
+    }
+    if (event.key === 'Escape') { setSuggestions([]); setSuggestionIndex(0); return; }
+    if (event.key === 'Tab') { event.preventDefault(); insertSnippet('  '); return; }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const editor = editorRef.current;
+      if (!editor) return;
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      const lineStart = code.lastIndexOf('\n', start - 1) + 1;
+      const beforeCaret = code.slice(lineStart, start);
+      const indent = beforeCaret.match(/^\s*/)?.[0] ?? '';
+      const addIndent = /\b(begin|then|do|else|repeat)\s*$/i.test(beforeCaret.trim()) ? '  ' : '';
+      const insertion = '\n' + indent + addIndent;
+      setCode(code.slice(0, start) + insertion + code.slice(end));
+      setSuggestions([]);
+      setSuggestionIndex(0);
+      setSuggestionStart(null);
+      setStdinReady(false);
+      requestAnimationFrame(() => { editor.focus(); editor.setSelectionRange(start + insertion.length, start + insertion.length); });
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); void run(); }
   };
   const snippets = [
@@ -543,7 +575,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
           <div className="line-numbers" aria-hidden="true">{Array.from({ length: lineCount }, (_, index) => <span key={index} className={diagnosticLine === index + 1 ? 'error-line' : ''}>{index + 1}</span>)}</div>
           {editorPreferences.syntaxHighlight && <pre className="editor-highlight" aria-hidden="true" style={{ fontSize: editorPreferences.fontSize }}>{code.split('\n').map((line, index) => <span className={diagnosticLine === index + 1 ? 'highlight-line error-line' : 'highlight-line'} key={index}>{renderPascalLine(line)}{'\n'}</span>)}</pre>}
           <textarea ref={editorRef} aria-label="Редактор Pascal" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} style={{ fontSize: editorPreferences.fontSize, height: `${Math.max(335, lineCount * editorPreferences.fontSize * 1.8 + 32)}px`, color: editorPreferences.syntaxHighlight ? 'transparent' : undefined, WebkitTextFillColor: editorPreferences.syntaxHighlight ? 'transparent' : undefined }} onChange={(event) => { setCode(event.target.value); setDiagnosticLine(null); setStdinReady(false); updateSuggestions(event.target.value, event.target.selectionStart); }} onKeyDown={handleEditorKeyDown} />
-          {suggestions.length > 0 && <div className="editor-completions" role="listbox" aria-label="Подсказки Pascal">{suggestions.map((item) => <button key={item} type="button" role="option" onMouseDown={(event) => event.preventDefault()} onClick={() => acceptSuggestion(item)}><Code2 size={13} /> {item}<span>Tab</span></button>)}</div>}
+          {suggestions.length > 0 && <div className="editor-completions" role="listbox" aria-label="Подсказки Pascal">{suggestions.map((item, index) => <button key={item} type="button" role="option" aria-selected={selectedSuggestionIndex === index} className={selectedSuggestionIndex === index ? 'active' : ''} onMouseDown={(event) => event.preventDefault()} onClick={() => acceptSuggestion(item)}><Code2 size={13} /> {item}<span>{pascalKeywordSet.has(item.toLowerCase()) ? 'Ключевое слово' : pascalBuiltinSet.has(item.toLowerCase()) ? 'Команда / тип' : 'Pascal'} · Tab ↵</span></button>)}</div>}
         </div>
         <div className="editor-footer"><div><span className="editor-language-dot" /> Pascal</div><span>{code.length.toLocaleString('ru-RU')} / 50 000 символов</span><span>Строк: {lineCount}</span><span>UTF-8</span></div>
         <div className="stdin-panel"><div className="stdin-heading"><label htmlFor="pascal-stdin">Входные данные <span>ReadLn(age) — одно значение; ReadLn(a, b) — значения по порядку</span></label><button className={stdinReady ? 'input-apply-btn applied' : 'input-apply-btn'} onClick={applyInput}><CheckCircle2 size={14} /> {stdinReady ? 'Ввод применён' : 'Применить ввод'}</button></div><textarea id="pascal-stdin" value={stdin} onChange={(event) => { setStdin(event.target.value); setStdinReady(false); }} placeholder={'Например, для ReadLn(age):\n18\n\nДля ReadLn(a, b):\n12 34'} rows={3} /><small className="stdin-help">{stdinReady ? 'Данные готовы к следующему запуску. Изменение кода или ввода потребует повторного применения.' : 'После ввода нажми «Применить ввод», затем запускай программу.'}</small></div>
