@@ -77,6 +77,19 @@ function maskPascalNonCode(source: string): string {
   return chars.join('');
 }
 
+export function hasConsoleInput(source: string): boolean {
+  const codeMask = maskPascalNonCode(source);
+  const identifier = /[a-z_]\\w*/gi;
+  let token: RegExpExecArray | null;
+  while ((token = identifier.exec(codeMask)) !== null) {
+    if (token[0].toLowerCase() !== 'read' && token[0].toLowerCase() !== 'readln') continue;
+    let open = token.index + token[0].length;
+    while (/\\s/.test(codeMask[open] ?? '')) open += 1;
+    if (codeMask[open] === '(') return true;
+  }
+  return false;
+}
+
 export function adaptConsoleInput(source: string, input: string): AdaptedInput {
   const lines = input.replace(/\r/g, '').split('\n');
   let lineIndex = 0;
