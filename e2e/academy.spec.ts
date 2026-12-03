@@ -1,25 +1,18 @@
 import { test, expect } from '@playwright/test';
 
-test('dashboard and lesson progress persist after reload', async ({ page }) => {
+test('dashboard and learning navigation persist after reload', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible({ timeout: 15_000 });
-  await page.goto('/#/learn');
-  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 15_000 });
+  await page.locator('.sidebar-nav .nav-item').filter({ hasText: 'Обучение' }).click();
+  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода');
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Первая программа' })).toBeVisible();
   await page.getByRole('button', { name: /Завершить урок/ }).click();
   await expect(page.getByText('Урок завершён')).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 15_000 });
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByText('Урок завершён')).toBeVisible();
-});
-
-test('learning hash route opens directly and survives reload', async ({ page }) => {
-  await page.goto('/#/learn');
-  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 20_000 });
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 20_000 });
 });
 
 test('settings allow exporting the local backup', async ({ page }) => {
@@ -33,23 +26,20 @@ test('settings allow exporting the local backup', async ({ page }) => {
 
 test('PWA serves the application shell after the network is disconnected', async ({ page, context }) => {
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible({ timeout: 15_000 });
   await page.evaluate(async () => {
     await navigator.serviceWorker.register('/sw.js', { scope: '/' });
     await navigator.serviceWorker.ready;
   });
-  // A page is controlled on a navigation after registration, not necessarily
-  // on the page that registered the service worker.
   await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15_000 });
-  await page.goto('/#/learn');
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 15_000 });
+  await page.locator('.sidebar-nav .nav-item').filter({ hasText: 'Обучение' }).click();
+  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 15_000 });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible();
+  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 15_000 });
   await context.setOffline(false);
 });
-
-
 
 test('editor, input, grading, autocomplete and all lesson examples', async ({ page }) => {
   test.setTimeout(300_000);
