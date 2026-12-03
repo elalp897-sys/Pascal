@@ -76,6 +76,15 @@ function progressPercent(state: AppState) {
   return Math.round((state.progress.completedLessons.length / allLessons.length) * 100);
 }
 
+function calculateCodeits(state: AppState) {
+  const quizPoints = state.progress.testResults.reduce((total, result) => total + Math.round(30 * result.score / Math.max(1, result.total)), 0);
+  return state.progress.completedLessons.length * 40
+    + state.progress.solvedTasks.length * 25
+    + state.progress.savedPrograms.length * 10
+    + state.progress.streak * 10
+    + quizPoints;
+}
+
 function updateStreak(state: AppState): AppState {
   const today = new Date().toISOString().slice(0, 10);
   const last = state.progress.lastActiveDate;
@@ -177,7 +186,7 @@ function Dashboard({ state, navigate, onSelectLesson, onOpenTask }: {
   const today = new Date();
   const daySeed = today.getFullYear() * 372 + today.getMonth() * 31 + today.getDate();
   const dailyTask = practiceTasks[daySeed % practiceTasks.length];
-  const xp = completed * 40 + solved * 25 + state.progress.streak * 10;
+  const xp = calculateCodeits(state);
   const level = Math.floor(xp / 200) + 1;
   const levelProgress = xp % 200 / 200 * 100;
   const achievements = [
@@ -350,7 +359,7 @@ function PracticePage({ state, onQuizComplete, openEditor }: { state: AppState; 
   </div>;
 }
 
-function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave, onOpenLesson }: { state: AppState; updatePrograms: (programs: SavedProgram[]) => void; onToast: (message: string, type?: 'success' | 'error' | 'info') => void; onTaskSolved: (id: string) => void; onDraftSave: (name: string, code: string) => void; onOpenLesson: (lessonId: string) => void }) {
+function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave, onOpenLesson }: { state: AppState; updatePrograms: (programs: SavedProgram[]) => void; onToast: (message: string, type?: 'success' | 'error' | 'info') => void; onTaskSolved: (id: string) => void | Promise<void>; onDraftSave: (name: string, code: string) => void; onOpenLesson: (lessonId: string) => void }) {
   const [code, setCode] = useState(() => { try { const queued = sessionStorage.getItem('pascal-academy-editor-code'); const parsed = queued ? JSON.parse(queued) as { code?: string } : null; if (queued) sessionStorage.removeItem('pascal-academy-editor-code'); return parsed?.code || state.progress.draftProgram?.code || queued || starterCode; } catch { return state.progress.draftProgram?.code || starterCode; } });
   const [programName, setProgramName] = useState(() => state.progress.draftProgram?.name || 'Моя первая программа');
   const [output, setOutput] = useState<RunOutput[]>([]);
@@ -442,7 +451,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
         const actual = runLines.filter((line) => line.type === 'stdout').map((line) => line.text.trim()).join('\n');
         if (actual.split('\n').some((line) => line.trim() === activeTask.expected.trim())) {
           setConsecutiveErrors(0);
-          onTaskSolved(activeTask.id);
+          await onTaskSolved(activeTask.id);
           onToast('Задача выполнена: ожидаемый результат найден в выводе.', 'success');
           setActiveTask(null);
         } else {
@@ -601,7 +610,7 @@ function PolytechPage({ state, openEditor }: { state: AppState; openEditor: (cod
   const changedLines = friendCode.trim()
     ? Array.from({ length: diffLength }, (_, index) => ownLines[index] !== friendLines[index]).filter(Boolean).length
     : 0;
-  const codeits = state.progress.completedLessons.length * 40 + state.progress.solvedTasks.length * 25 + state.progress.streak * 10;
+  const codeits = calculateCodeits(state);
   const level = Math.floor(codeits / 200) + 1;
   const progressToNext = (codeits % 200) / 2;
   const demoPlayers = [
@@ -711,6 +720,8 @@ export default function App() {
   const [page, setPage] = useState<Page>(() => readPageFromLocation() ?? initialSettings.lastPage);
   const [settings, setSettingsState] = useState<UiSettings>(initialSettings);
   const [state, setState] = useState<AppState>(createDefaultState());
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const [hydrated, setHydrated] = useState(false);
   const [storageFailed, setStorageFailed] = useState(false);
   const [selectedLesson, setSelectedLesson] = useState<string | null>(null);
@@ -772,10 +783,12 @@ export default function App() {
   const setSettings = (next: UiSettings) => setSettingsState(next);
   const updateProfile = (name: string, avatar: string) => setState((current) => ({ ...current, profile: { ...current.profile, name, avatar } }));
   const completeLesson = (lessonId: string) => {
-    const nextState = state.progress.completedLessons.includes(lessonId) ? state : {
-      ...state,
-      progress: { ...state.progress, completedLessons: [...state.progress.completedLessons, lessonId] },
+    const currentState = stateRef.current;
+    const nextState = currentState.progress.completedLessons.includes(lessonId) ? currentState : {
+      ...currentState,
+      progress: { ...currentState.progress, completedLessons: [...currentState.progress.completedLessons, lessonId] },
     };
+    stateRef.current = nextState;
     setState(nextState);
     // Persist milestone actions immediately; the regular autosave is debounced.
     saveAppState(nextState).catch((error) => {
@@ -840,13 +853,18 @@ export default function App() {
           {page === 'dashboard' && <Dashboard state={state} navigate={navigate} onSelectLesson={setSelectedLesson} onOpenTask={openEditor} />}
           {page === 'learn' && <LearnPage state={state} onComplete={completeLesson} selectedLesson={selectedLesson} setSelectedLesson={setSelectedLesson} navigateEditor={openEditor} />}
           {page === 'practice' && <PracticePage state={state} onQuizComplete={(score, total) => setState((current) => ({ ...current, progress: { ...current.progress, testResults: [...current.progress.testResults, { id: crypto.randomUUID(), score, total, completedAt: new Date().toISOString() }] } }))} openEditor={openEditor} />}
-          {page === 'editor' && <CodeEditor state={state} updatePrograms={updatePrograms} onToast={showToast} onDraftSave={saveDraft} onOpenLesson={(lessonId) => { setSelectedLesson(lessonId); navigate('learn'); }} onTaskSolved={(id) => {
-            const nextState = state.progress.solvedTasks.includes(id) ? state : { ...state, progress: { ...state.progress, solvedTasks: [...state.progress.solvedTasks, id] } };
+          {page === 'editor' && <CodeEditor state={state} updatePrograms={updatePrograms} onToast={showToast} onDraftSave={saveDraft} onOpenLesson={(lessonId) => { setSelectedLesson(lessonId); navigate('learn'); }} onTaskSolved={async (id) => {
+            const currentState = stateRef.current;
+            if (currentState.progress.solvedTasks.includes(id)) return;
+            const nextState = { ...currentState, progress: { ...currentState.progress, solvedTasks: [...currentState.progress.solvedTasks, id] } };
+            stateRef.current = nextState;
             setState(nextState);
-            saveAppState(nextState).catch((error) => {
+            try {
+              await saveAppState(nextState);
+            } catch (error) {
               setStorageFailed(true);
               showToast(error instanceof Error ? `Не удалось сохранить решение: ${error.message}` : 'Не удалось сохранить решение.', 'error');
-            });
+            }
           }} />}
           {page === 'achievements' && <AchievementsPage state={state} />}
           {page === 'polytech' && <PolytechPage state={state} openEditor={(code) => openEditor(code)} />}
