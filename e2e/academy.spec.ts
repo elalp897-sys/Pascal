@@ -58,7 +58,10 @@ test('PWA serves the application shell after the network is disconnected', async
     await navigator.serviceWorker.register('/sw.js', { scope: '/' });
     await navigator.serviceWorker.ready;
   });
-  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  // A page is controlled on a navigation after registration, not necessarily
+  // on the page that registered the service worker.
+  await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15_000 });
   await page.goto('/#/learn');
   await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible();
   await context.setOffline(true);
