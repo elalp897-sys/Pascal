@@ -102,3 +102,25 @@ test('ReadLn rejects expressions instead of simple scalar identifiers', async ({
   await page.getByRole('button', { name: /Применить ввод/ }).click();
   await expect(page.getByText(/должны получать простые имена скалярных переменных/)).toBeVisible();
 });
+
+test('all 30 lesson code examples compile and run in the same editor session', async ({ page }) => {
+  test.setTimeout(240_000);
+  const { allLessons } = await import('../src/data/courses');
+  await page.goto('/#/editor');
+  await expect(page.locator('.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
+  const stdin = page.getByLabel('Входные данные');
+  const applyInput = page.getByRole('button', { name: /Применить ввод/ });
+  const runButton = page.getByRole('button', { name: /Запустить код/ });
+  for (const lesson of allLessons) {
+    await editor.fill(lesson.code);
+    if (/\\bRead(?:Ln)?\\s*\\(/i.test(lesson.code)) {
+      await stdin.fill('18');
+      await applyInput.click();
+      await expect(page.getByText(/Ввод проверен/)).toBeVisible();
+    }
+    await runButton.click();
+    await expect(page.locator('.output-line').filter({ hasText: 'Компиляция успешна' }), lesson.id).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('.output-line.output-exit').last(), lesson.id).toBeVisible({ timeout: 10_000 });
+  }
+});
