@@ -138,7 +138,7 @@ export function loadUiSettings(): UiSettings {
     const raw = localStorage.getItem(UI_SETTINGS_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<UiSettings>;
-    const allowedPages: Page[] = ['dashboard', 'learn', 'practice', 'editor', 'achievements', 'profile', 'settings'];
+    const allowedPages: Page[] = ['dashboard', 'learn', 'practice', 'editor', 'achievements', 'polytech', 'profile', 'settings'];
     return {
       theme: parsed.theme === 'light' ? 'light' : 'dark',
       compactMode: Boolean(parsed.compactMode),

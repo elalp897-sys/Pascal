@@ -837,3 +837,72 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline-colo
 /* Keyboard-selected completion behaves like a compact IDE suggestion list. */
 .editor-completions button.active { color:#f1f7e9; background:rgba(201,239,112,.17); outline:1px solid rgba(201,239,112,.28); }
 .editor-completions button.active > span { color:#d5ef91; }
+
+
+/* Polytech community and co-learning workspace */
+.lesson-mode-switch { position:sticky; top:68px; z-index:4; display:flex; gap:5px; width:max-content; max-width:100%; padding:5px; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:0 10px 24px rgba(0,0,0,.08); }
+.lesson-mode-switch button { display:flex; align-items:center; gap:7px; padding:9px 13px; border:0; border-radius:10px; color:var(--text-2); background:transparent; font-size:10px; font-weight:800; cursor:pointer; }
+.lesson-mode-switch button:hover { color:var(--text); background:var(--surface-3); }
+.polytech-points-badge { display:flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid color-mix(in srgb,var(--violet) 28%,var(--line)); border-radius:14px; color:var(--violet); background:color-mix(in srgb,var(--violet) 9%,var(--surface)); }
+.polytech-points-badge strong { color:var(--text); font-size:18px; font-variant-numeric:tabular-nums; }
+.polytech-points-badge span { font-size:9px; font-weight:800; }
+.polytech-hero { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr); gap:22px; align-items:center; padding:24px; border-color:color-mix(in srgb,var(--violet) 24%,var(--line)); background:radial-gradient(circle at 85% 15%,color-mix(in srgb,var(--violet) 17%,transparent),transparent 38%),var(--surface); }
+.polytech-hero-copy h2 { margin:7px 0; font-size:20px; letter-spacing:-.4px; }
+.polytech-hero-copy p { margin:0; max-width:620px; color:var(--text-2); font-size:11px; line-height:1.6; }
+.polytech-progress { height:8px; margin:15px 0 7px; overflow:hidden; border-radius:8px; background:var(--surface-3); }
+.polytech-progress i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--violet),var(--cyan)); }
+.polytech-hero-copy small { color:var(--muted); font-size:9px; }
+.polytech-hero-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.polytech-hero-stats > div { display:flex; flex-direction:column; gap:5px; padding:14px 9px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); text-align:center; }
+.polytech-hero-stats strong { font-size:20px; font-variant-numeric:tabular-nums; }
+.polytech-hero-stats span { color:var(--muted); font-size:9px; }
+.polytech-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; align-items:start; }
+.polytech-card { min-width:0; padding:18px; }
+.polytech-card-heading { display:flex; align-items:center; gap:11px; margin-bottom:15px; }
+.polytech-icon { width:37px; height:37px; display:grid; place-items:center; flex:0 0 auto; border-radius:11px; color:var(--violet); background:color-mix(in srgb,var(--violet) 13%,transparent); }
+.polytech-icon.cyan { color:var(--cyan); background:color-mix(in srgb,var(--cyan) 12%,transparent); }
+.polytech-icon.orange { color:var(--orange); background:color-mix(in srgb,var(--orange) 12%,transparent); }
+.polytech-card-heading h2 { margin:0 0 4px; font-size:13px; }
+.polytech-card-heading p { margin:0; color:var(--muted); font-size:9px; }
+.polytech-rank-line { display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:12px; border-radius:12px; background:var(--surface-2); }
+.polytech-rank-line strong { color:var(--violet); font-size:23px; }
+.polytech-rank-line span { color:var(--text-2); font-size:9px; }
+.polytech-leaderboard { display:flex; flex-direction:column; gap:6px; }
+.polytech-leader-row { display:grid; grid-template-columns:20px 30px minmax(0,1fr) auto; align-items:center; gap:9px; padding:9px; border:1px solid transparent; border-radius:10px; background:var(--surface-2); }
+.polytech-leader-row.is-current { border-color:color-mix(in srgb,var(--violet) 45%,var(--line)); background:color-mix(in srgb,var(--violet) 10%,var(--surface-2)); }
+.polytech-rank-number { color:var(--muted); font-size:10px; font-weight:800; text-align:center; }
+.polytech-avatar { display:grid; place-items:center; width:28px; height:28px; border-radius:9px; background:var(--surface-3); font-size:17px; }
+.polytech-leader-row strong { min-width:0; overflow:hidden; color:var(--text); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.polytech-score { color:var(--text-2); font-size:9px; font-variant-numeric:tabular-nums; }
+.polytech-note { margin:12px 0 0; color:var(--muted); font-size:9px; line-height:1.55; }
+.polytech-code-labels { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px; color:var(--muted); font-size:8px; font-weight:850; letter-spacing:1px; }
+.polytech-code-panes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.polytech-code-panes pre,.polytech-code-panes textarea { width:100%; min-width:0; min-height:180px; max-height:310px; margin:0; padding:11px; overflow:auto; border:1px solid var(--line); border-radius:10px; color:#e7ecdf; background:#12182b; font:10px/1.7 ui-monospace,Consolas,monospace; white-space:pre; }
+.polytech-code-panes textarea { resize:vertical; outline:0; }
+.polytech-code-panes textarea:focus { border-color:var(--violet); }
+.polytech-code-panes textarea::placeholder { color:#7f8aa7; white-space:normal; }
+.polytech-diff-summary { margin:9px 0; color:var(--text-2); font-size:9px; }
+.polytech-diff-list { display:flex; flex-direction:column; gap:2px; max-height:155px; margin-bottom:10px; overflow:auto; }
+.polytech-diff-row { display:grid; grid-template-columns:24px minmax(0,1fr) minmax(0,1fr); gap:7px; padding:5px 7px; border-radius:6px; background:var(--surface-2); }
+.polytech-diff-row.different { background:rgba(255,154,112,.1); }
+.polytech-diff-row span { color:var(--muted); font-size:8px; }
+.polytech-diff-row code { min-width:0; overflow:hidden; color:var(--text-2); font:9px ui-monospace,Consolas,monospace; text-overflow:ellipsis; white-space:pre; }
+.polytech-bug-code { display:grid; grid-template-columns:28px minmax(0,1fr); gap:7px 9px; padding:14px; border-radius:11px; background:#12182b; color:#e7ecfa; font:11px/1.45 ui-monospace,Consolas,monospace; }
+.bug-line-number { color:#74809e; text-align:right; }
+.bug-error { color:#ff8f87!important; background:rgba(255,110,100,.13); }
+.polytech-question { display:block; margin:15px 0 9px; font-size:10px; }
+.polytech-choices { display:grid; grid-template-columns:1fr; gap:6px; }
+.polytech-choices button { padding:9px 11px; border:1px solid var(--line); border-radius:9px; color:var(--text-2); background:var(--surface-2); font:10px ui-monospace,Consolas,monospace; text-align:left; cursor:pointer; }
+.polytech-choices button.selected { border-color:var(--violet); color:var(--text); background:color-mix(in srgb,var(--violet) 12%,var(--surface-2)); }
+.polytech-game-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+.polytech-game-footer > span { color:var(--muted); font-size:9px; }
+.polytech-game-footer > span.correct { color:var(--green); }
+.polytech-game-footer > span.incorrect { color:#f08d87; }
+.polytech-friends-empty { display:flex; align-items:center; flex-direction:column; gap:7px; padding:22px 12px; border:1px dashed var(--line-strong); border-radius:12px; color:var(--violet); text-align:center; }
+.polytech-friends-empty strong { color:var(--text); font-size:11px; }
+.polytech-friends-empty span { color:var(--muted); font-size:9px; }
+.polytech-feedback-link { margin-top:13px; text-decoration:none; }
+.editor-canvas textarea,.editor-highlight { font-size:14px; }
+.line-numbers { font-size:14px; line-height:1.8; }
+@media (max-width:900px) { .polytech-hero { grid-template-columns:1fr; }.polytech-grid { grid-template-columns:1fr; } }
+@media (max-width:580px) { .lesson-mode-switch { position:static; width:100%; justify-content:space-between; }.lesson-mode-switch button { flex:1; justify-content:center; padding:9px 6px; }.polytech-hero { padding:17px; }.polytech-hero-copy h2 { font-size:16px; }.polytech-code-panes { grid-template-columns:1fr; }.polytech-code-panes pre,.polytech-code-panes textarea { min-height:120px; }.polytech-leader-row { grid-template-columns:18px 26px minmax(0,1fr) auto; }.polytech-score { font-size:8px; } }

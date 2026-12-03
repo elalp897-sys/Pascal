@@ -29,6 +29,19 @@ test('dashboard and learning navigation persist after reload', async ({ page }) 
   await expect(page.locator('.complete-label')).toContainText('Урок завершён', { timeout: 15_000 });
 });
 
+
+test('Polytech shows codeits, code comparison, and the debugging mini-game', async ({ page }) => {
+  await page.goto('/#/polytech');
+  await expect(page.getByRole('heading', { name: 'Политех' })).toBeVisible();
+  await expect(page.getByText('Кодитов', { exact: false }).first()).toBeVisible();
+  await page.getByLabel('Код друга').fill('program Friend;\\nbegin\\n  Writeln(1);\\nend.');
+  await expect(page.getByText(/Отличаются строки/)).toBeVisible();
+  await page.getByRole('button', { name: 'age := 18;' }).click();
+  await page.getByRole('button', { name: 'Проверить' }).click();
+  await expect(page.getByText(/Верно! В Pascal для присваивания/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Обратная связь на GitHub/ })).toHaveAttribute('href', 'https://github.com/elalp897-sys/Pascal/issues/new');
+});
+
 test('settings allow exporting the local backup', async ({ page }) => {
   await page.goto('/#/settings');
   const downloadPromise = page.waitForEvent('download');
@@ -114,7 +127,7 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
     };
     throw new Error('Greeting program did not print the expected output: ' + JSON.stringify(diagnostic));
   }
-  await expect(page.locator('.toast')).toContainText('Задача выполнена: ожидаемый результат найден в выводе.', { timeout: 5_000 });
+  await expect(page.locator('.editor-task-brief')).toHaveCount(0, { timeout: 15_000 });
 
   await editor.fill("program FirstRun; begin Writeln('FIRST_RUN_OK'); end.");
   await runButton.click();

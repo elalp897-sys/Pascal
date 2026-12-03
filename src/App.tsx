@@ -5,7 +5,7 @@ import {
   ChevronDown, ChevronRight, CircleHelp, ClipboardCheck, Code2, Download, FileCode2, Flame,
   GraduationCap, Grid3X3, Home, Lightbulb, Menu, MessageSquare, Moon, Play, Plus, Rocket, RotateCcw, Save,
   Search, Settings, ShieldCheck, Sparkles, Sun, Terminal, Trophy, Upload, UserRound, Workflow,
-  X, Zap, Repeat, GitBranch, LockKeyhole, Trash2, ExternalLink,
+  X, Zap, Repeat, GitBranch, LockKeyhole, Trash2, ExternalLink, Users, GitCompareArrows, Gamepad2,
 } from 'lucide-react';
 import type { AppState, Page, SavedProgram, UiSettings } from './types';
 import { allLessons, modules, pascalGlossary, practiceTasks, quizQuestions } from './data/courses';
@@ -15,7 +15,7 @@ import { adaptConsoleInput, hasConsoleInput } from './lib/input-adapter';
 
 const pageLabels: Record<Page, string> = {
   dashboard: 'Главная', learn: 'Обучение', practice: 'Практика', editor: 'Редактор кода',
-  achievements: 'Достижения', profile: 'Профиль', settings: 'Настройки',
+  achievements: 'Достижения', polytech: 'Политех', profile: 'Профиль', settings: 'Настройки',
 };
 
 const navItems: Array<{ id: Page; label: string; icon: typeof Home; group: string }> = [
@@ -24,6 +24,7 @@ const navItems: Array<{ id: Page; label: string; icon: typeof Home; group: strin
   { id: 'practice', label: 'Практика', icon: ClipboardCheck, group: 'ПРОСТРАНСТВО' },
   { id: 'editor', label: 'Редактор кода', icon: Code2, group: 'ИНСТРУМЕНТЫ' },
   { id: 'achievements', label: 'Достижения', icon: Trophy, group: 'ИНСТРУМЕНТЫ' },
+  { id: 'polytech', label: 'Политех', icon: Users, group: 'СООБЩЕСТВО' },
 ];
 
 const avatarOptions = ['🧑‍💻', '👩‍💻', '🦊', '🐼', '🦉', '🐸', '🚀', '🤖'];
@@ -53,7 +54,7 @@ function extractDiagnosticLine(message: string): number | null {
 
 
 function readPageFromLocation(): Page | null {
-  const allowed: Page[] = ['dashboard', 'learn', 'practice', 'editor', 'achievements', 'profile', 'settings'];
+  const allowed: Page[] = ['dashboard', 'learn', 'practice', 'editor', 'achievements', 'polytech', 'profile', 'settings'];
   const hashKey = window.location.hash.replace(/^#\/?/, '').split('/')[0] as Page;
   if (allowed.includes(hashKey)) return hashKey;
 
@@ -112,7 +113,7 @@ function Sidebar({ page, navigate, profile, progress, open, onClose }: {
           <span className="online-dot" />
         </div>
         <nav className="sidebar-nav" aria-label="Основная навигация">
-          {['ПРОСТРАНСТВО', 'ИНСТРУМЕНТЫ'].map((group) => (
+          {['ПРОСТРАНСТВО', 'ИНСТРУМЕНТЫ', 'СООБЩЕСТВО'].map((group) => (
             <div className="nav-group" key={group}>
               <div className="nav-group-label">{group}</div>
               {navItems.filter((item) => item.group === group).map((item) => {
@@ -218,7 +219,7 @@ function Dashboard({ state, navigate, onSelectLesson, onOpenTask }: {
       </section>
       <section className="surface-card xp-level-card">
         <div className="xp-level-top"><div><span className="eyebrow">ТВОЙ УРОВЕНЬ</span><h2>Уровень {level}</h2></div><div className="xp-level-icon"><Trophy size={20} /></div></div>
-        <div className="xp-total"><strong>{xp}</strong><span>XP</span><small> / {level * 200} XP до следующего уровня</small></div>
+        <div className="xp-total"><strong>{xp}</strong><span>КОДИТЫ</span><small> / {level * 200} до следующего уровня</small></div>
         <div className="xp-progress"><i style={{ width: `${levelProgress}%` }} /></div>
         <p>Уроки, решённые задачи и серия занятий приносят опыт.</p>
       </section>
@@ -281,7 +282,7 @@ function LearnPage({ state, onComplete, selectedLesson, setSelectedLesson, navig
         <aside className="lesson-sidebar surface-card"><div className="eyebrow">ПРОГРАММА КУРСА</div><div className="lesson-nav-title">{activeModule.title}</div>{activeModule.lessons.map((lesson, index) => <button key={lesson.id} onClick={() => setSelectedLesson(lesson.id)} className={`lesson-nav-item ${lesson.id === activeLesson.id ? 'active' : ''}`}><span className="lesson-nav-number">{state.progress.completedLessons.includes(lesson.id) ? <Check size={12} /> : String(index + 1).padStart(2, '0')}</span><span>{lesson.title}</span></button>)}<div className="lesson-sidebar-progress"><span>Твой прогресс</span><strong>{Math.round((activeModule.lessons.filter((lesson) => state.progress.completedLessons.includes(lesson.id)).length / activeModule.lessons.length) * 100)}%</strong><div className="module-bar"><i style={{ width: `${(activeModule.lessons.filter((lesson) => state.progress.completedLessons.includes(lesson.id)).length / activeModule.lessons.length) * 100}%` }} /></div></div></aside>
         <article className="lesson-article">
           <div className="lesson-meta"><span className="soft-tag">{activeModule.title}</span><span><Activity size={14} /> {activeLesson.duration}</span><span>Урок {lessonIndex + 1} из {allLessons.length}</span></div>
-          <div className="lesson-jump-nav"><button onClick={() => document.getElementById('lesson-material')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><BookOpen size={14} /> Материал</button><button onClick={() => document.getElementById('lesson-practice')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><ClipboardCheck size={14} /> Практика</button><button onClick={() => navigateEditor(activeLesson.code, { id: `lesson-${activeLesson.id}`, expected: '', title: `Практика: ${activeLesson.title}`, prompt: activeLesson.task, hint: activeLesson.recap.join(' ') })}><Code2 size={14} /> В редактор</button></div>
+          <div className="lesson-jump-nav lesson-mode-switch" aria-label="Переключение между уроком и практикой"><button onClick={() => document.getElementById('lesson-material')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><BookOpen size={14} /> Урок</button><button onClick={() => document.getElementById('lesson-practice')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><ClipboardCheck size={14} /> Практика</button><button onClick={() => navigateEditor(activeLesson.code, { id: `lesson-${activeLesson.id}`, expected: '', title: `Практика: ${activeLesson.title}`, prompt: activeLesson.task, hint: activeLesson.recap.join(' ') })}><Code2 size={14} /> Редактор</button></div>
           <div className="lesson-title-row"><div><div className="lesson-kicker">ТЕОРИЯ + ПРИМЕРЫ + ПРАКТИКА</div><h1>{activeLesson.title}</h1><p className="lesson-intro">{activeLesson.description}</p></div><div className="lesson-number-stamp">{String(lessonIndex + 1).padStart(2, '0')}<small>УРОК</small></div></div>
           <section className="lesson-objectives"><div className="lesson-section-label">ПОСЛЕ УРОКА ТЫ СМОЖЕШЬ</div><div className="lesson-objective-grid">{activeLesson.objectives.map((objective) => <div className="lesson-objective" key={objective}><CheckCircle2 size={16} /><span>{objective}</span></div>)}</div></section>
           <div id="lesson-material" className="lesson-content-sections">{activeLesson.sections.map((section, index) => <section className="lesson-explain-section" key={section.title}><div className="lesson-explain-number">{String(index + 1).padStart(2, '0')}</div><div><h2>{section.title}</h2>{section.paragraphs.map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</div></section>)}</div>
@@ -367,9 +368,9 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
       return {
         autocomplete: localStorage.getItem('pascal-academy-autocomplete') !== 'false',
         syntaxHighlight: localStorage.getItem('pascal-academy-syntax-highlight') !== 'false',
-        fontSize: Math.min(20, Math.max(10, Number(localStorage.getItem('pascal-academy-editor-font-size')) || 12)),
+        fontSize: Math.min(20, Math.max(10, Number(localStorage.getItem('pascal-academy-editor-font-size')) || 14)),
       };
-    } catch { return { autocomplete: true, syntaxHighlight: true, fontSize: 12 }; }
+    } catch { return { autocomplete: true, syntaxHighlight: true, fontSize: 14 }; }
   });
   const [compilerStatus, setCompilerStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [compilerVersion, setCompilerVersion] = useState('');
@@ -588,6 +589,70 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
   </div>;
 }
 
+
+function PolytechPage({ state, openEditor }: { state: AppState; openEditor: (code: string) => void }) {
+  const [friendCode, setFriendCode] = useState('');
+  const [selectedFix, setSelectedFix] = useState<number | null>(null);
+  const [checked, setChecked] = useState(false);
+  const ownCode = state.progress.draftProgram?.code || starterCode;
+  const ownLines = ownCode.split('\n');
+  const friendLines = friendCode.split('\n');
+  const diffLength = Math.max(ownLines.length, friendLines.length);
+  const changedLines = friendCode.trim()
+    ? Array.from({ length: diffLength }, (_, index) => ownLines[index] !== friendLines[index]).filter(Boolean).length
+    : 0;
+  const codeits = state.progress.completedLessons.length * 40 + state.progress.solvedTasks.length * 25 + state.progress.streak * 10;
+  const level = Math.floor(codeits / 200) + 1;
+  const progressToNext = (codeits % 200) / 2;
+  const demoPlayers = [
+    { name: 'LoopMaster', avatar: '🔁', points: 1480 },
+    { name: 'ArrayFox', avatar: '🦊', points: 1130 },
+    { name: 'BeginEnd', avatar: '🧩', points: 860 },
+    { name: 'ByteWizard', avatar: '🧙', points: 620 },
+  ];
+  const ranking = [...demoPlayers, { name: state.profile.name || 'Ты', avatar: state.profile.avatar, points: codeits, current: true }]
+    .sort((a, b) => b.points - a.points);
+  const currentRank = ranking.findIndex((player) => 'current' in player && player.current) + 1;
+  const choices = ['age := 18;', 'age == 18;', 'age : 18;'];
+  return <div className="page-stack polytech-page">
+    <SectionHeading eyebrow="СООБЩЕСТВО И СОРЕВНОВАНИЯ" title="Политех" description="Набирай Кодиты, тренируйся на мини-челленджах и сравнивай решения с друзьями." right={<div className="polytech-points-badge"><Trophy size={17} /><strong>{codeits}</strong><span>Кодитов</span></div>} />
+    <section className="polytech-hero surface-card">
+      <div className="polytech-hero-copy"><span className="eyebrow">ТВОЙ ПРОФИЛЬ В ПОЛИТЕХЕ</span><h2>{state.profile.avatar} {state.profile.name || 'Студент'} · уровень {level}</h2><p>За уроки и практику начисляются Кодиты. Сейчас твой результат хранится локально на этом устройстве.</p><div className="polytech-progress"><i style={{ width: progressToNext + '%' }} /></div><small>{codeits % 200} / 200 Кодитов до следующего уровня</small></div>
+      <div className="polytech-hero-stats"><div><strong>{state.progress.completedLessons.length}</strong><span>уроков</span></div><div><strong>{state.progress.solvedTasks.length}</strong><span>задач</span></div><div><strong>{state.progress.streak}</strong><span>дней подряд</span></div></div>
+    </section>
+    <div className="polytech-grid">
+      <section className="polytech-card surface-card">
+        <div className="polytech-card-heading"><div className="polytech-icon"><Trophy size={18} /></div><div><h2>Рейтинг</h2><p>Твоя позиция в учебном примере</p></div></div>
+        <div className="polytech-rank-line"><strong>#{currentRank}</strong><span>твоя позиция среди демо-профилей</span></div>
+        <div className="polytech-leaderboard">{ranking.map((player, index) => <div key={player.name} className={'polytech-leader-row ' + ('current' in player && player.current ? 'is-current' : '')}><span className="polytech-rank-number">{index + 1}</span><span className="polytech-avatar">{player.avatar}</span><strong>{player.name}</strong><span className="polytech-score">{player.points} Кодитов</span></div>)}</div>
+        <p className="polytech-note">Демо-соперники — вымышленные профили. Общего онлайн-рейтинга пока нет: GitHub Pages не хранит пользовательские аккаунты и очки на сервере.</p>
+      </section>
+      <section className="polytech-card surface-card">
+        <div className="polytech-card-heading"><div className="polytech-icon cyan"><GitCompareArrows size={18} /></div><div><h2>Сравнение кода</h2><p>Посмотри различия в своём и чужом решении</p></div></div>
+        <div className="polytech-code-labels"><span>ТВОЙ КОД</span><span>КОД ДРУГА</span></div>
+        <div className="polytech-code-panes"><pre aria-label="Твой код">{ownCode}</pre><textarea aria-label="Код друга" value={friendCode} onChange={(event) => setFriendCode(event.target.value)} placeholder="Вставь сюда код друга — сравнение работает прямо в браузере." /></div>
+        {friendCode.trim() ? <div className="polytech-diff-summary">{changedLines === 0 ? 'Строки совпадают.' : 'Отличаются строки: ' + changedLines + '.'} Сравнение построчное.</div> : <div className="polytech-diff-summary">Добавь код друга, чтобы увидеть сравнение.</div>}
+        {friendCode.trim() && <div className="polytech-diff-list">{Array.from({ length: diffLength }, (_, index) => <div key={index} className={'polytech-diff-row ' + (ownLines[index] === friendLines[index] ? 'same' : 'different')}><span>{index + 1}</span><code>{ownLines[index] || '∅'}</code><code>{friendLines[index] || '∅'}</code></div>)}</div>}
+        <button className="btn btn-secondary" onClick={() => openEditor(ownCode)}><Code2 size={15} /> Открыть свой код в редакторе</button>
+        <p className="polytech-note">Друзья могут обмениваться кодом вручную. Заявки в друзья и совместное редактирование в реальном времени требуют аккаунтов и сервера; эта версия работает полностью бесплатно и локально.</p>
+      </section>
+      <section className="polytech-card surface-card polytech-game-card">
+        <div className="polytech-card-heading"><div className="polytech-icon orange"><Gamepad2 size={18} /></div><div><h2>Охота на баги</h2><p>Найди ошибку и заработай практический опыт</p></div></div>
+        <div className="polytech-bug-code"><span className="bug-line-number">01</span><code>program FixMe;</code><span className="bug-line-number">02</span><code>var age: integer;</code><span className="bug-line-number">03</span><code>begin</code><span className="bug-line-number bug-error">04</span><code className="bug-error">  age = 18;</code><span className="bug-line-number">05</span><code>  Writeln(age);</code><span className="bug-line-number">06</span><code>end.</code></div>
+        <strong className="polytech-question">Что нужно исправить в строке 4?</strong>
+        <div className="polytech-choices">{choices.map((choice, index) => <button key={choice} className={selectedFix === index ? 'selected' : ''} onClick={() => { setSelectedFix(index); setChecked(false); }}>{choice}</button>)}</div>
+        <div className="polytech-game-footer">{checked ? <span className={selectedFix === 0 ? 'correct' : 'incorrect'}>{selectedFix === 0 ? 'Верно! В Pascal для присваивания используется :=' : 'Не совсем. Вспомни оператор присваивания :=.'}</span> : <span>Выбери вариант ответа.</span>}<button className="btn btn-primary" disabled={selectedFix === null} onClick={() => setChecked(true)}>Проверить</button></div>
+      </section>
+      <section className="polytech-card surface-card">
+        <div className="polytech-card-heading"><div className="polytech-icon"><Users size={18} /></div><div><h2>Друзья и команды</h2><p>Совместное обучение — следующий этап</p></div></div>
+        <div className="polytech-friends-empty"><Users size={26} /><strong>Обмен кодом уже доступен</strong><span>Вставьте решения друг друга в блок «Сравнение кода».</span></div>
+        <p className="polytech-note">Постоянный список друзей, приглашения и общие комнаты пока не активированы: для них нужна серверная синхронизация. Локальные профили не выдаются за реальные аккаунты.</p>
+        <a className="btn btn-secondary polytech-feedback-link" href="https://github.com/elalp897-sys/Pascal/issues/new" target="_blank" rel="noreferrer"><MessageSquare size={15} /> Обратная связь на GitHub <ExternalLink size={13} /></a>
+      </section>
+    </div>
+  </div>;
+}
+
 function AchievementsPage({ state }: { state: AppState }) {
   const completed = state.progress.completedLessons.length;
   const solved = state.progress.solvedTasks.length;
@@ -630,13 +695,13 @@ function SettingsPage({ settings, setSettings, state, onExport, onImport, onClea
   const [compact, setCompact] = useState(settings.compactMode);
   const [autocomplete, setAutocomplete] = useState(() => { try { return localStorage.getItem('pascal-academy-autocomplete') !== 'false'; } catch { return true; } });
   const [syntaxHighlight, setSyntaxHighlight] = useState(() => { try { return localStorage.getItem('pascal-academy-syntax-highlight') !== 'false'; } catch { return true; } });
-  const [editorFontSize, setEditorFontSize] = useState(() => { try { return Number(localStorage.getItem('pascal-academy-editor-font-size')) || 12; } catch { return 12; } });
+  const [editorFontSize, setEditorFontSize] = useState(() => { try { return Number(localStorage.getItem('pascal-academy-editor-font-size')) || 14; } catch { return 14; } });
   const toggleAutocomplete = (value: boolean) => { setAutocomplete(value); try { localStorage.setItem('pascal-academy-autocomplete', String(value)); } catch { /* Optional preference. */ } };
   const toggleSyntaxHighlight = (value: boolean) => { setSyntaxHighlight(value); try { localStorage.setItem('pascal-academy-syntax-highlight', String(value)); } catch { /* Optional preference. */ } };
   const setFontSize = (value: number) => { setEditorFontSize(value); try { localStorage.setItem('pascal-academy-editor-font-size', String(value)); } catch { /* Optional preference. */ } };
   const toggleCompact = (value: boolean) => { setCompact(value); setSettings({ ...settings, compactMode: value }); onToast(value ? 'Компактный режим включён.' : 'Компактный режим выключен.', 'success'); };
   return <div className="page-stack"><SectionHeading eyebrow="ПЕРСОНАЛЬНОЕ ПРОСТРАНСТВО" title="Настройки" description="Управляй внешним видом и резервными копиями локальных данных." /><div className="settings-layout"><section className="settings-card surface-card"><div className="settings-card-head"><div className="settings-card-icon"><Sun size={18} /></div><div><h3>Внешний вид</h3><p>Настрой интерфейс под себя.</p></div></div><div className="settings-row"><div><strong>Тема оформления</strong><span>Выбери светлый или тёмный режим.</span></div><div className="theme-choice"><button className={settings.theme === 'dark' ? 'selected' : ''} onClick={() => setSettings({ ...settings, theme: 'dark' })}><Moon size={14} /> Тёмная</button><button className={settings.theme === 'light' ? 'selected' : ''} onClick={() => setSettings({ ...settings, theme: 'light' })}><Sun size={14} /> Светлая</button></div></div><div className="settings-row"><div><strong>Компактный интерфейс</strong><span>Уменьшить вертикальные отступы.</span></div><button className={`switch ${compact ? 'on' : ''}`} role="switch" aria-checked={compact} onClick={() => toggleCompact(!compact)}><i /></button></div></section>
-    <section className="settings-card surface-card"><div className="settings-card-head"><div className="settings-card-icon"><Code2 size={18} /></div><div><h3>Редактор кода</h3><p>Настрой подсветку, автодополнение и размер текста.</p></div></div><div className="settings-row"><div><strong>Автодополнение Pascal</strong><span>Показывать продолжения ключевых слов и команд.</span></div><button className={`switch ${autocomplete ? 'on' : ''}`} role="switch" aria-checked={autocomplete} onClick={() => toggleAutocomplete(!autocomplete)}><i /></button></div><div className="settings-row"><div><strong>Подсветка синтаксиса</strong><span>Различать команды, типы, строки и комментарии.</span></div><button className={`switch ${syntaxHighlight ? 'on' : ''}`} role="switch" aria-checked={syntaxHighlight} onClick={() => toggleSyntaxHighlight(!syntaxHighlight)}><i /></button></div><div className="settings-row"><div><strong>Размер шрифта</strong><span>Размер текста в редакторе.</span></div><div className="theme-choice">{[11, 12, 14, 16].map((size) => <button key={size} className={editorFontSize === size ? 'selected' : ''} onClick={() => setFontSize(size)}>{size}</button>)}</div></div></section>
+    <section className="settings-card surface-card"><div className="settings-card-head"><div className="settings-card-icon"><Code2 size={18} /></div><div><h3>Редактор кода</h3><p>Настрой подсветку, автодополнение и размер текста.</p></div></div><div className="settings-row"><div><strong>Автодополнение Pascal</strong><span>Показывать продолжения ключевых слов и команд.</span></div><button className={`switch ${autocomplete ? 'on' : ''}`} role="switch" aria-checked={autocomplete} onClick={() => toggleAutocomplete(!autocomplete)}><i /></button></div><div className="settings-row"><div><strong>Подсветка синтаксиса</strong><span>Различать команды, типы, строки и комментарии.</span></div><button className={`switch ${syntaxHighlight ? 'on' : ''}`} role="switch" aria-checked={syntaxHighlight} onClick={() => toggleSyntaxHighlight(!syntaxHighlight)}><i /></button></div><div className="settings-row"><div><strong>Размер шрифта</strong><span>Размер текста в редакторе.</span></div><div className="theme-choice">{[12, 14, 16, 18].map((size) => <button key={size} className={editorFontSize === size ? 'selected' : ''} onClick={() => setFontSize(size)}>{size}</button>)}</div></div></section>
     <section className="settings-card surface-card"><div className="settings-card-head"><div className="settings-card-icon"><Download size={18} /></div><div><h3>Резервная копия</h3><p>Сохрани прогресс и перенеси его на другое устройство.</p></div></div><div className="backup-summary"><div><strong>{state.progress.completedLessons.length + state.progress.solvedTasks.length}</strong><span>событий прогресса</span></div><div><strong>{state.progress.savedPrograms.length}</strong><span>сохранённых программ</span></div><div><strong>{state.progress.testResults.length}</strong><span>результатов тестов</span></div></div><div className="backup-actions"><button className="btn btn-secondary" onClick={onExport}><Download size={15} /> Экспорт JSON</button><button className="btn btn-secondary" onClick={() => fileRef.current?.click()}><Upload size={15} /> Импорт JSON</button><input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) onImport(file); event.currentTarget.value = ''; }} /></div><p className="settings-footnote">Рекомендуем регулярно скачивать резервную копию. Файл содержит имя профиля, прогресс, результаты тестов и сохранённый код.</p></section>
     <section className="settings-card danger-zone"><div className="settings-card-head"><div className="settings-card-icon danger"><Trash2 size={18} /></div><div><h3>Удаление данных</h3><p>Безвозвратно удалить локальные данные Pascal Academy.</p></div></div><div className="settings-row"><div><strong>Сбросить прогресс и профиль</strong><span>Это действие нельзя отменить без резервной копии.</span></div><button className="btn btn-danger" onClick={onClear}><Trash2 size={14} /> Удалить данные</button></div></section></div></div>;
 }
@@ -784,6 +849,7 @@ export default function App() {
             });
           }} />}
           {page === 'achievements' && <AchievementsPage state={state} />}
+          {page === 'polytech' && <PolytechPage state={state} openEditor={(code) => openEditor(code)} />}
           {page === 'profile' && <ProfilePage state={state} updateProfile={updateProfile} onToast={showToast} />}
           {page === 'settings' && <SettingsPage settings={settings} setSettings={setSettings} state={state} onExport={exportData} onImport={importData} onClear={clearData} onToast={showToast} />}
         </motion.div></AnimatePresence>
