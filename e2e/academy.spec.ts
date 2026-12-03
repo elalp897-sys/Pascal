@@ -63,7 +63,7 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
   const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
   const runButton = page.getByRole('button', { name: /Запустить код/ });
   const stdin = page.getByLabel('Входные данные');
-  const applyInput = page.getByRole('button', { name: /Применить ввод/ });
+  const applyInput = page.locator('.input-apply-btn');
 
   await editor.fill("program Greeting;\nbegin\n  Writeln('Hello, Pascal!');\nend.");
   await runButton.click();
