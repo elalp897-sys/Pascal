@@ -66,3 +66,39 @@ test('PWA serves the application shell after the network is disconnected', async
   await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible();
   await context.setOffline(false);
 });
+
+
+test('editor runs a second changed program without reloading the page', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/#/editor');
+  await expect(page.locator('.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
+  const runButton = page.getByRole('button', { name: /Запустить код/ });
+  await editor.fill("program FirstRun; begin Writeln('FIRST_RUN_OK'); end.");
+  await runButton.click();
+  await expect(page.locator('.output-line').filter({ hasText: 'FIRST_RUN_OK' })).toBeVisible({ timeout: 15_000 });
+  await editor.fill("program SecondRun; begin Writeln('SECOND_RUN_OK'); end.");
+  await runButton.click();
+  await expect(page.locator('.output-line').filter({ hasText: 'SECOND_RUN_OK' })).toBeVisible({ timeout: 15_000 });
+});
+
+test('ReadLn accepts a scalar variable after applying console input', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/#/editor');
+  await expect(page.locator('.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
+  await editor.fill("program InputDemo;\nvar\n  age: integer;\nbegin\n  ReadLn(age);\n  Writeln(age);\nend.");
+  await page.getByLabel('Входные данные').fill('23');
+  await page.getByRole('button', { name: /Применить ввод/ }).click();
+  await page.getByRole('button', { name: /Запустить код/ }).click();
+  await expect(page.locator('.output-line').filter({ hasText: '23' })).toBeVisible({ timeout: 15_000 });
+});
+
+test('ReadLn rejects expressions instead of simple scalar identifiers', async ({ page }) => {
+  await page.goto('/#/editor');
+  const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
+  await editor.fill("program InvalidInput;\nvar\n  age: integer;\nbegin\n  ReadLn(age + 1);\nend.");
+  await page.getByLabel('Входные данные').fill('20');
+  await page.getByRole('button', { name: /Применить ввод/ }).click();
+  await expect(page.getByText(/должны получать простые имена скалярных переменных/)).toBeVisible();
+});
