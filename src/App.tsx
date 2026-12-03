@@ -307,8 +307,8 @@ function LearnPage({ state, onComplete, selectedLesson, setSelectedLesson, navig
     <div className="course-list">{modules.map((item, moduleIndex) => {
       const done = item.lessons.filter((lesson) => state.progress.completedLessons.includes(lesson.id)).length;
       const expanded = expandedModules.includes(item.id);
-      const icons = [Rocket, MessageSquare, Braces, Calculator, GitBranch, Repeat, Grid3X3, Workflow];
-      const Icon = icons[moduleIndex];
+      const icons = [Rocket, MessageSquare, Braces, Calculator, GitBranch, Repeat, Grid3X3, Workflow, Sparkles];
+      const Icon = icons[moduleIndex] ?? Sparkles;
       return <section className={`course-module surface-card ${expanded ? 'expanded' : ''}`} key={item.id}>
         <button className="course-module-head" onClick={() => toggleModule(item.id)} aria-expanded={expanded}><div className={`module-emblem accent-${item.accent}`}><Icon size={20} /></div><div className="course-module-copy"><div className="course-module-kicker">МОДУЛЬ {String(moduleIndex + 1).padStart(2, '0')}</div><h3>{item.title}</h3><p>{item.subtitle}</p></div><div className="course-module-progress"><strong>{done}/{item.lessons.length}</strong><span>уроков</span><div className="module-bar"><i style={{ width: `${(done / item.lessons.length) * 100}%` }} /></div></div><ChevronDown className={`module-chevron ${expanded ? 'rotated' : ''}`} size={18} /></button>
         <AnimatePresence initial={false}>{expanded && <motion.div className="course-lessons" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .22 }}>{item.lessons.map((lesson, lessonIndex) => {
