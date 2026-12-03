@@ -85,4 +85,13 @@ describe('local app state', () => {
     saveUiSettings({ theme: 'light', compactMode: true, lastPage: 'editor' });
     expect(loadUiSettings()).toEqual({ theme: 'light', compactMode: true, lastPage: 'editor' });
   });
+
+  it('unlocks practice milestone achievements after five and ten solved tasks', () => {
+    const five = { ...seed, progress: { ...seed.progress, solvedTasks: ['task-output', 'task-input', 'task-sum', 'task-even', 'task-loop'] } };
+    expect(unlockedAchievementIds(five)).toContain('five-tasks');
+    expect(unlockedAchievementIds(five)).not.toContain('ten-tasks');
+    const ten = { ...seed, progress: { ...seed.progress, solvedTasks: ['task-output', 'task-input', 'task-sum', 'task-even', 'task-loop', 'task-array', 'task-maximum', 'task-factorial', 'task-divisors', 'task-digit-sum'] } };
+    expect(unlockedAchievementIds(ten)).toContain('ten-tasks');
+  });
+
 });
