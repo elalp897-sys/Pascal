@@ -3,18 +3,18 @@ import { test, expect } from '@playwright/test';
 test('dashboard and learning navigation persist after reload', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible({ timeout: 15_000 });
+  const routeErrors: string[] = [];
+  page.on('pageerror', (error) => routeErrors.push(error.message));
   await page.locator('.sidebar-nav .nav-item').filter({ hasText: 'Обучение' }).click();
-  await expect(page.locator('.breadcrumbs strong')).toHaveText('Обучение', { timeout: 10_000 });
-  const courseList = page.locator('.course-banner h2');
-  const courseHeader = await courseList.textContent().catch(() => '');
-  if (!courseHeader?.includes('От первых строк')) {
-    const info = await page.evaluate(() => ({
-      url: location.href,
-      hash: location.hash,
-      breadcrumb: document.querySelector('.breadcrumbs strong')?.textContent,
-      body: document.body.innerText.slice(0, 900),
-    }));
-    throw new Error('Переход в обучение не открыл список курса: ' + JSON.stringify(info));
+  const info = await page.evaluate(() => ({
+    url: location.href,
+    hash: location.hash,
+    breadcrumb: document.querySelector('.breadcrumbs strong')?.textContent,
+    rootText: document.querySelector('#root')?.textContent?.slice(0, 1400),
+    rootHtml: document.querySelector('#root')?.innerHTML.slice(0, 700),
+  }));
+  if (info.breadcrumb !== 'Обучение' || !info.rootText?.includes('От первых строк')) {
+    throw new Error('Навигация в обучение не отрисовала экран: ' + JSON.stringify({ ...info, routeErrors }));
   }
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Первая программа' })).toBeVisible();
