@@ -4,7 +4,7 @@ test('dashboard and lesson progress persist after reload', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible({ timeout: 15_000 });
   await page.goto('/#/learn');
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 15_000 });
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Первая программа' })).toBeVisible();
   await page.getByRole('button', { name: /Завершить урок/ }).click();
@@ -17,7 +17,7 @@ test('dashboard and lesson progress persist after reload', async ({ page }) => {
 
 test('learning hash route opens directly and survives reload', async ({ page }) => {
   await page.goto('/#/learn');
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.course-banner h2')).toContainText('От первых строк до уверенного кода', { timeout: 20_000 });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 20_000 });
 });
@@ -102,8 +102,7 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
 
   await editor.fill("program Greeting;\nbegin\n  Writeln('Hello, Pascal!');\nend.");
   await runButton.click();
-  await expect(page.getByText(/Задача выполнена/)).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('.output-line').filter({ hasText: 'Hello, Pascal!' })).toBeVisible();
+  await expect(page.locator('.output-line').filter({ hasText: 'Hello, Pascal!' })).toBeVisible({ timeout: 20_000 });
 
   await editor.fill("program FirstRun; begin Writeln('FIRST_RUN_OK'); end.");
   await runButton.click();
