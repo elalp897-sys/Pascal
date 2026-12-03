@@ -165,14 +165,20 @@ function ProgressRing({ value }: { value: number }) {
   return <div className="progress-ring-wrap"><svg viewBox="0 0 100 100" className="progress-ring"><circle cx="50" cy="50" r={radius} className="ring-track" /><circle cx="50" cy="50" r={radius} className="ring-value" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - value / 100)} transform="rotate(-90 50 50)" /></svg><div className="ring-label"><strong>{value}%</strong><span>пройдено</span></div></div>;
 }
 
-function Dashboard({ state, navigate, onSelectLesson }: {
-  state: AppState; navigate: (page: Page) => void; onSelectLesson: (lessonId: string) => void;
+function Dashboard({ state, navigate, onSelectLesson, onOpenTask }: {
+  state: AppState; navigate: (page: Page) => void; onSelectLesson: (lessonId: string) => void; onOpenTask: (code: string, task?: EditorTaskContext) => void;
 }) {
   const completed = state.progress.completedLessons.length;
   const solved = state.progress.solvedTasks.length;
   const percent = progressPercent(state);
   const nextLesson = allLessons.find((lesson) => !state.progress.completedLessons.includes(lesson.id)) ?? allLessons[0];
   const continueModule = modules.find((item) => item.id === nextLesson.moduleId) ?? modules[0];
+  const today = new Date();
+  const daySeed = today.getFullYear() * 372 + today.getMonth() * 31 + today.getDate();
+  const dailyTask = practiceTasks[daySeed % practiceTasks.length];
+  const xp = completed * 40 + solved * 25 + state.progress.streak * 10;
+  const level = Math.floor(xp / 200) + 1;
+  const levelProgress = xp % 200 / 200 * 100;
   const achievements = [
     { icon: Rocket, title: 'Первый шаг', text: 'Открой свой первый урок', done: completed > 0 },
     { icon: Code2, title: 'Практик', text: 'Реши первую задачу', done: solved > 0 },
@@ -202,6 +208,21 @@ function Dashboard({ state, navigate, onSelectLesson }: {
       <div className="stat-card"><div className="stat-icon stat-orange"><Flame size={19} /></div><div><span>Дней подряд</span><strong>{state.progress.streak}<small> дн.</small></strong><div className="stat-note">Маленький шаг каждый день</div></div></div>
       <div className="stat-card stat-progress-card"><div><span>Программа курса</span><strong>{percent}%</strong><div className="stat-note">Общий прогресс обучения</div></div><ProgressRing value={percent} /></div>
     </section>
+
+    <div className="dashboard-daily-grid">
+      <section className="surface-card daily-challenge-card">
+        <div className="daily-challenge-top"><span><Zap size={14} /> ЗАДАНИЕ ДНЯ</span><span className="soft-tag">{dailyTask.level}</span></div>
+        <h2>{dailyTask.title}</h2>
+        <p>{dailyTask.prompt}</p>
+        <div className="daily-challenge-footer"><span>{dailyTask.description}</span><button className="btn btn-primary" onClick={() => onOpenTask(dailyTask.starter, { id: dailyTask.id, expected: dailyTask.expected, title: dailyTask.title, prompt: dailyTask.prompt, hint: dailyTask.hint, input: dailyTask.input })}>Решить задачу <ArrowRight size={14} /></button></div>
+      </section>
+      <section className="surface-card xp-level-card">
+        <div className="xp-level-top"><div><span className="eyebrow">ТВОЙ УРОВЕНЬ</span><h2>Уровень {level}</h2></div><div className="xp-level-icon"><Trophy size={20} /></div></div>
+        <div className="xp-total"><strong>{xp}</strong><span>XP</span><small> / {level * 200} XP до следующего уровня</small></div>
+        <div className="xp-progress"><i style={{ width: `${levelProgress}%` }} /></div>
+        <p>Уроки, решённые задачи и серия занятий приносят опыт.</p>
+      </section>
+    </div>
 
     <div className="dashboard-lower-grid">
       <section className="surface-card continue-card">
@@ -709,7 +730,7 @@ export default function App() {
       {storageFailed && <div className="storage-warning"><CircleHelp size={15} /> IndexedDB недоступна: прогресс временно хранится только в памяти этой вкладки. <button onClick={() => setStorageFailed(false)}><X size={14} /></button></div>}
       <main className="main-content" key={page}>
         <AnimatePresence mode="wait"><motion.div key={page} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .2 }}>
-          {page === 'dashboard' && <Dashboard state={state} navigate={navigate} onSelectLesson={setSelectedLesson} />}
+          {page === 'dashboard' && <Dashboard state={state} navigate={navigate} onSelectLesson={setSelectedLesson} onOpenTask={openEditor} />}
           {page === 'learn' && <LearnPage state={state} onComplete={completeLesson} selectedLesson={selectedLesson} setSelectedLesson={setSelectedLesson} navigateEditor={openEditor} />}
           {page === 'practice' && <PracticePage state={state} onQuizComplete={(score, total) => setState((current) => ({ ...current, progress: { ...current.progress, testResults: [...current.progress.testResults, { id: crypto.randomUUID(), score, total, completedAt: new Date().toISOString() }] } }))} openEditor={openEditor} />}
           {page === 'editor' && <CodeEditor state={state} updatePrograms={updatePrograms} onToast={showToast} onDraftSave={saveDraft} onOpenLesson={(lessonId) => { setSelectedLesson(lessonId); navigate('learn'); }} onTaskSolved={(id) => setState((current) => ({ ...current, progress: { ...current.progress, solvedTasks: current.progress.solvedTasks.includes(id) ? current.progress.solvedTasks : [...current.progress.solvedTasks, id] } }))} />}
