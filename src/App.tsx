@@ -441,7 +441,44 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave 
     setCode(updated);
     requestAnimationFrame(() => { editor.focus(); editor.setSelectionRange(start + snippet.length, start + snippet.length); });
   };
+  const acceptSuggestion = (value: string) => {
+    const editor = editorRef.current;
+    const start = suggestionStart;
+    if (!editor || start === null) return;
+    const end = editor.selectionStart;
+    const updated = code.slice(0, start) + value + code.slice(end);
+    setCode(updated);
+    setSuggestions([]);
+    setSuggestionStart(null);
+    setDiagnosticLine(null);
+    setStdinReady(false);
+    requestAnimationFrame(() => { editor.focus(); editor.setSelectionRange(start + value.length, start + value.length); });
+  };
+  const updateSuggestions = (value: string, caret: number) => {
+    if (!editorPreferences.autocomplete) { setSuggestions([]); return; }
+    const match = /([A-Za-z_]\w*)$/.exec(value.slice(0, caret));
+    if (!match || match[1].length < 2) { setSuggestions([]); setSuggestionStart(null); return; }
+    const query = match[1].toLowerCase();
+    const found = pascalCompletions.filter((item) => item.toLowerCase().startsWith(query) && item.toLowerCase() !== query).slice(0, 7);
+    setSuggestions(found);
+    setSuggestionStart(found.length ? caret - match[1].length : null);
+  };
+  const applyInput = () => {
+    try {
+      const adapted = adaptConsoleInput(code, stdin);
+      if (adapted.count === 0) { onToast('В коде не найдено поддерживаемых вызовов Read или ReadLn.', 'info'); return; }
+      setStdinReady(true);
+      onToast(`Ввод проверен: подготовлено значений — ${adapted.count}.`, 'success');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Не удалось проверить входные данные.';
+      setDiagnosticLine(extractDiagnosticLine(message));
+      setActiveTab('output');
+      onToast(message, 'error');
+    }
+  };
   const handleEditorKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Tab' && suggestions.length > 0) { event.preventDefault(); acceptSuggestion(suggestions[0]); return; }
+    if (event.key === 'Escape') { setSuggestions([]); return; }
     if (event.key === 'Tab') { event.preventDefault(); insertSnippet('  '); }
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); void run(); }
   };
