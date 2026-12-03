@@ -86,6 +86,13 @@ describe('local app state', () => {
     expect(loadUiSettings()).toEqual({ theme: 'light', compactMode: true, lastPage: 'editor' });
   });
 
+  it('unlocks the full practice collection only after all 60 tasks', () => {
+    const complete = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 60 }, (_, index) => 'task-' + index) } };
+    expect(unlockedAchievementIds(complete)).toContain('all-tasks');
+    const partial = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 59 }, (_, index) => 'task-' + index) } };
+    expect(unlockedAchievementIds(partial)).not.toContain('all-tasks');
+  });
+
   it('unlocks practice milestone achievements after five and ten solved tasks', () => {
     const five = { ...seed, progress: { ...seed.progress, solvedTasks: ['task-output', 'task-input', 'task-sum', 'task-even', 'task-loop'] } };
     expect(unlockedAchievementIds(five)).toContain('five-tasks');
