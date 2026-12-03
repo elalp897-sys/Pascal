@@ -726,3 +726,85 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline-colo
 .practice-level-filter button { padding:7px 9px; border:1px solid transparent; border-radius:7px; color:var(--muted); background:transparent; font-size:10px; cursor:pointer; }
 .practice-level-filter button.active { color:var(--text); border-color:var(--line-strong); background:var(--surface-2); }
 @media (max-width:680px) { .practice-filter-bar { align-items:stretch; flex-direction:column; }.practice-filter-bar > input { width:100%; }.practice-filter-bar > span { align-self:flex-end; } }
+
+
+/* ── Pascal Academy visual refresh: graphite / lime / mint ── */
+:root {
+  --page: #0c1411;
+  --sidebar: #101a15;
+  --surface: rgba(22, 33, 27, .92);
+  --surface-2: #18251e;
+  --surface-3: #213128;
+  --text: #eef5eb;
+  --text-2: #aab9aa;
+  --muted: #788c7a;
+  --line: rgba(188, 218, 183, .13);
+  --line-strong: rgba(188, 218, 183, .22);
+  --violet: #c9ef70;
+  --violet-2: #a9d94c;
+  --cyan: #83dcc1;
+  --green: #81d8aa;
+  --orange: #eeb979;
+  --pink: #e6a7bd;
+  --shadow: 0 20px 58px rgba(0, 0, 0, .28);
+}
+:root[data-theme="light"] {
+  --page: #f3f7f1;
+  --sidebar: #fbfdf9;
+  --surface: rgba(255,255,255,.94);
+  --surface-2: #f6f9f3;
+  --surface-3: #eaf1e7;
+  --text: #1d2b22;
+  --text-2: #576b5c;
+  --muted: #849589;
+  --line: rgba(48, 83, 54, .12);
+  --line-strong: rgba(48, 83, 54, .2);
+  --violet: #567d35;
+  --violet-2: #42682a;
+  --cyan: #328d77;
+  --green: #31875f;
+  --shadow: 0 17px 44px rgba(40, 73, 42, .08);
+}
+::selection { background: rgba(201,239,112,.3); }
+.brand-mark { color:#152018; background:linear-gradient(145deg,#dcf58a 0%,#bce76f 48%,#7edabd 100%); box-shadow:0 9px 26px rgba(171,224,91,.2),inset 0 1px 0 rgba(255,255,255,.45); }
+.brand-name span { color:var(--violet); }
+.nav-item.active { color:#d5f18e; background:linear-gradient(90deg,rgba(201,239,112,.16),rgba(131,220,193,.045)); box-shadow:inset 0 0 0 1px rgba(201,239,112,.15); }
+.nav-item.active svg,.nav-mini-count { color:var(--violet); }
+:root[data-theme="light"] .nav-item.active { color:#496f2e; background:#edf5e6; }
+:root[data-theme="light"] .nav-item.active svg { color:#567d35; }
+.sidebar-help-card { border-color:rgba(201,239,112,.18); background:radial-gradient(circle at 90% 0%,rgba(201,239,112,.1),transparent 55%),linear-gradient(145deg,rgba(34,54,39,.8),rgba(20,34,26,.65)); }
+.help-orbit { color:#d8f18d; background:rgba(201,239,112,.13); }
+.sidebar-help-card button { color:#d5ef91; }
+.hero-panel { border-color:rgba(201,239,112,.18); background:radial-gradient(ellipse at 78% 42%,rgba(121,190,128,.2),transparent 39%),radial-gradient(ellipse at 0% 100%,rgba(104,206,171,.11),transparent 45%),linear-gradient(112deg,#15221a 0%,#1b2b20 54%,#203328 100%); }
+:root[data-theme="light"] .hero-panel { background:radial-gradient(ellipse at 75% 45%,rgba(178,218,122,.24),transparent 39%),radial-gradient(ellipse at 0% 100%,rgba(99,191,156,.12),transparent 43%),linear-gradient(112deg,#eef5e5,#e6f2e7 56%,#e0efe8); }
+.hero-copy h1 span { color:#d4f17f; }
+:root[data-theme="light"] .hero-copy h1 span { color:#567d35; }
+.hero-pill { border-color:rgba(201,239,112,.2); color:#d4f17f; background:rgba(201,239,112,.08); }
+:root[data-theme="light"] .hero-pill { color:#567d35; background:rgba(92,139,52,.08); }
+.hero-orb { border-color:rgba(201,239,112,.15); }
+.btn-primary { color:#152018; background:linear-gradient(120deg,#d8f386,#9cddb7); box-shadow:0 8px 22px rgba(159,216,103,.17),inset 0 1px 0 rgba(255,255,255,.45); }
+.btn-primary:hover:not(:disabled) { box-shadow:0 12px 28px rgba(159,216,103,.25); }
+.btn-run { color:#152018; background:linear-gradient(120deg,#d8f386,#9cddb7); }
+.stat-violet { color:#d6f18c; background:rgba(201,239,112,.13); }
+.stat-blue { color:#8ee0c8; background:rgba(131,220,193,.12); }
+.stat-orange { color:#f1c48b; background:rgba(238,185,121,.12); }
+:root[data-theme="light"] .stat-violet { color:#567d35; background:rgba(86,125,53,.1); }
+:root[data-theme="light"] .stat-blue { color:#328d77; background:rgba(50,141,119,.1); }
+.module-card:hover { border-color:rgba(201,239,112,.34); }
+.module-emblem { border-color:rgba(201,239,112,.14); }
+.practice-card:hover { border-color:rgba(201,239,112,.34); box-shadow:var(--shadow); }
+.practice-topic { color:#c9ef70; }
+:root[data-theme="light"] .practice-topic { color:#567d35; }
+.task-level.level-hard { color:#f1c18b; background:rgba(238,185,121,.13); }
+.lesson-jump-nav button:hover { border-color:var(--violet); }
+.lesson-code-card { background:#111b15; }
+:root[data-theme="light"] .lesson-code-card { background:#edf3e9; }
+.compiler-status.compiler-ready span,.console-ready-dot { background:#82d8a8; box-shadow:0 0 0 4px rgba(130,216,168,.1); }
+.editor-task-brief { border-color:rgba(201,239,112,.28); }
+.editor-task-brief-heading > span { color:var(--violet); }
+.editor-completions { border-color:rgba(201,239,112,.3); }
+.editor-completions button:hover { background:rgba(201,239,112,.12); }
+.input-apply-btn.applied { color:#9de2b5; border-color:rgba(130,216,168,.4); }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; animation-iteration-count:1!important; }
+}
