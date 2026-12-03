@@ -385,7 +385,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
 
   const run = async () => {
     if (busy) return;
-    if (/\bread(?:ln)?\s*\(/i.test(code) && !stdinReady) {
+    if (hasConsoleInput(code) && !stdinReady) {
       onToast('Для Read/ReadLn заполни входные данные и нажми «Применить ввод».', 'info');
       return;
     }
