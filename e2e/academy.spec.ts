@@ -192,6 +192,8 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
   expect(failures).toEqual([]);
 
   await page.getByRole('button', { name: 'Практика' }).click();
-  const solvedCard = page.locator('.practice-card').filter({ hasText: 'Приветствие' }).first();
-  await expect(solvedCard.locator('.task-solved-tag')).toContainText('Решено', { timeout: 15_000 });
+  await expect(page.locator('.breadcrumbs strong')).toHaveText('Практика');
+  const solvedCard = page.locator('.practice-card[data-task-id="task-output"]');
+  await expect(solvedCard).toHaveAttribute('data-solved', 'true', { timeout: 15_000 });
+  await expect(solvedCard.locator('.task-solved-tag')).toContainText('Решено');
 });
