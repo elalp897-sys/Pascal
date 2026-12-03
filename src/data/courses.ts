@@ -1,4 +1,5 @@
 import type { CourseModule, Lesson, LessonCheckpoint } from '../types';
+import { expandedPracticeTasks } from './expanded-practice';
 
 type LessonInput = Omit<Lesson, 'body'> & { body?: string[] };
 const checkpoint = (question: string, options: string[], correctIndex: number, explanation: string): LessonCheckpoint => ({ question, options, correctIndex, explanation });
@@ -931,7 +932,8 @@ export const practiceTasks: PracticeTask[] = [
   { id: 'task-divisors', level: 'Сложный', title: 'Количество делителей', description: 'FOR / MOD / IF', prompt: 'Посчитай, сколько положительных делителей у числа 12. Выведи только количество.', expected: '6', hint: 'Перебери числа от 1 до 12. Если 12 mod i = 0, увеличь счётчик.', starter: 'program DivisorsTask;\nvar\n  i, count: integer;\nbegin\n  count := 0;\n  // Перебери возможные делители\nend.' },
   { id: 'task-digit-sum', level: 'Сложный', title: 'Сумма цифр числа', description: 'WHILE / MOD / DIV', prompt: 'Найди сумму цифр числа 583 и выведи результат.', expected: '16', hint: 'Последнюю цифру получай через mod 10, а удаляй её через div 10.', starter: 'program DigitSumTask;\nvar\n  n, total: integer;\nbegin\n  n := 583;\n  total := 0;\n  // Добавь цикл while\nend.' },
   { id: 'task-fibonacci', level: 'Сложный', title: 'Числа Фибоначчи', description: 'FOR / обмен значениями', prompt: 'Выведи восьмое число Фибоначчи при последовательности 0, 1, 1, 2, 3, 5, 8, 13, 21. Используй цикл, не записывай ответ напрямую.', expected: '21', hint: 'Храни два последних числа. На каждом шаге вычисляй следующее и сдвигай пару.', starter: 'program FibonacciTask;\nvar\n  i, a, b, nextValue: integer;\nbegin\n  a := 0; b := 1;\n  // Выполни шаги от 3 до 8\nend.' },
-  { id: 'task-search-array', level: 'Сложный', title: 'Поиск в массиве', description: 'ARRAY / FOR / BOOLEAN', prompt: 'Заполни массив числами 4, 9, 2, 7, 5. Найди число 7 и выведи FOUND, если оно есть, иначе NOT FOUND.', expected: 'FOUND', hint: 'Используй found: boolean, сначала присвой false, затем пройди по всем индексам массива.', starter: 'program SearchArrayTask;\nvar\n  values: array[1..5] of integer;\n  i: integer;\n  found: boolean;\nbegin\n  values[1] := 4; values[2] := 9; values[3] := 2;\n  values[4] := 7; values[5] := 5;\n  found := false;\n  // Добавь поиск\nend.' }
+  { id: 'task-search-array', level: 'Сложный', title: 'Поиск в массиве', description: 'ARRAY / FOR / BOOLEAN', prompt: 'Заполни массив числами 4, 9, 2, 7, 5. Найди число 7 и выведи FOUND, если оно есть, иначе NOT FOUND.', expected: 'FOUND', hint: 'Используй found: boolean, сначала присвой false, затем пройди по всем индексам массива.', starter: 'program SearchArrayTask;\nvar\n  values: array[1..5] of integer;\n  i: integer;\n  found: boolean;\nbegin\n  values[1] := 4; values[2] := 9; values[3] := 2;\n  values[4] := 7; values[5] := 5;\n  found := false;\n  // Добавь поиск\nend.' },
+  ...expandedPracticeTasks
 ];
 
 export const quizQuestions = [
