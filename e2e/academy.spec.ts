@@ -19,11 +19,13 @@ test('dashboard and learning navigation persist after reload', async ({ page }) 
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Первая программа' })).toBeVisible();
   await page.getByRole('button', { name: /Завершить урок/ }).click();
-  await expect(page.getByText('Урок завершён')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Пройдено' })).toBeDisabled({ timeout: 15_000 });
+  await expect(page.locator('.complete-label')).toContainText('Урок завершён', { timeout: 15_000 });
   await page.reload();
   await expect(page.locator('.breadcrumbs strong')).toHaveText('Обучение', { timeout: 15_000 });
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
-  await expect(page.getByText('Урок завершён')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Пройдено' })).toBeDisabled({ timeout: 15_000 });
+  await expect(page.locator('.complete-label')).toContainText('Урок завершён', { timeout: 15_000 });
 });
 
 test('settings allow exporting the local backup', async ({ page }) => {
@@ -176,5 +178,5 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
 
   await page.getByRole('button', { name: 'Практика' }).click();
   const solvedCard = page.locator('.practice-card').filter({ hasText: 'Приветствие' }).first();
-  await expect(solvedCard.locator('.task-solved-tag')).toContainText('Решено');
+  await expect(solvedCard.locator('.task-solved-tag')).toContainText('Решено', { timeout: 15_000 });
 });
