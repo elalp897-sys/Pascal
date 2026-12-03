@@ -415,16 +415,19 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
       const runLines: RunOutput[] = [];
       await executeCompiledProgram(result.js, (item) => { runLines.push(item); setOutput((current) => [...current.filter((entry) => entry.text !== 'Компиляция...'), item]); }, 2500);
       setOutput((current) => current.filter((item) => item.text !== 'Компиляция...'));
-      setConsecutiveErrors(0);
-      if (activeTask) {
+      if (activeTask?.expected) {
         const actual = runLines.filter((line) => line.type === 'stdout').map((line) => line.text.trim()).join('\n');
-        if (activeTask.expected && actual.split('\n').some((line) => line.trim() === activeTask.expected.trim())) {
+        if (actual.split('\n').some((line) => line.trim() === activeTask.expected.trim())) {
+          setConsecutiveErrors(0);
           onTaskSolved(activeTask.id);
           onToast('Задача выполнена: ожидаемый результат найден в выводе.', 'success');
           setActiveTask(null);
-        } else if (activeTask.expected) {
+        } else {
+          setConsecutiveErrors((value) => value + 1);
           onToast('Код запущен, но ожидаемый результат пока не найден в выводе.', 'info');
         }
+      } else {
+        setConsecutiveErrors(0);
       }
     } catch (error) {
       setConsecutiveErrors((value) => value + 1);
