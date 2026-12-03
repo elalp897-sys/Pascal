@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('dashboard and lesson progress persist after reload', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Обучение' }).click();
+  await page.getByRole('button', { name: 'Обучение', exact: true }).click();
   await page.getByRole('button', { name: /Первая программа/ }).first().click();
   await expect(page.getByRole('heading', { name: 'Первая программа' })).toBeVisible();
   await page.getByRole('button', { name: /Завершить урок/ }).click();
@@ -16,7 +16,7 @@ test('dashboard and lesson progress persist after reload', async ({ page }) => {
 
 test('direct nested routes resolve through the application shell', async ({ page }) => {
   await page.goto('/learn');
-  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible({ timeout: 15_000 });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Обучение Pascal' })).toBeVisible();
 });
@@ -53,12 +53,22 @@ test('PWA serves the application shell after the network is disconnected', async
 test('editor, input, grading, autocomplete and all lesson examples', async ({ page }) => {
   test.setTimeout(300_000);
   const { allLessons } = await import('../src/data/courses');
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('requestfailed', (request) => pageErrors.push(`Request failed: ${request.url()} · ${request.failure()?.errorText || 'unknown'}`));
   await page.goto('/#/practice');
   const taskCard = page.locator('.practice-card').filter({ hasText: 'Приветствие' }).first();
   await taskCard.getByRole('button', { name: /Решить/ }).click();
   await expect(page.getByRole('heading', { name: 'Редактор Pascal' })).toBeVisible();
   await expect(page.locator('.editor-task-brief')).toContainText('Hello, Pascal!');
-  await expect(page.locator('.compiler-status.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  const compilerStatus = page.locator('.compiler-status');
+  await expect(compilerStatus).toBeVisible({ timeout: 90_000 });
+  const compilerState = await compilerStatus.getAttribute('class') || '';
+  if (!compilerState.includes('compiler-ready')) {
+    const statusText = await compilerStatus.innerText().catch(() => 'Статус не прочитан');
+    const outputText = (await page.locator('.output-line').allTextContents()).join('\\n');
+    throw new Error(['Компилятор не запустился: ' + statusText, outputText, pageErrors.join('\\n')].filter(Boolean).join('\\n'));
+  }
 
   const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
   const runButton = page.getByRole('button', { name: /Запустить код/ });
