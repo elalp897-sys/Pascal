@@ -25,7 +25,7 @@ test('local compiler compiles and runs a Pascal hello-world program', async ({ p
   test.setTimeout(120_000);
   await page.goto('/#/editor');
   await expect(page.getByRole('heading', { name: 'Редактор Pascal' })).toBeVisible();
-  await expect(page.locator('.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('.compiler-status.compiler-ready')).toBeVisible({ timeout: 90_000 });
   const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
   await editor.fill("program Hello; begin Writeln('E2E_OK'); end.");
   await page.getByRole('button', { name: /Запустить код/ }).click();
@@ -35,7 +35,7 @@ test('local compiler compiles and runs a Pascal hello-world program', async ({ p
 test('runtime worker can be terminated after the execution deadline', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/#/editor');
-  await expect(page.locator('.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('.compiler-status.compiler-ready')).toBeVisible({ timeout: 90_000 });
   const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
   await editor.fill('program Endless; begin while true do begin end; end.');
   await page.getByRole('button', { name: /Запустить код/ }).click();
@@ -71,7 +71,7 @@ test('PWA serves the application shell after the network is disconnected', async
 test('editor runs a second changed program without reloading the page', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/#/editor');
-  await expect(page.locator('.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('.compiler-status.compiler-ready')).toBeVisible({ timeout: 90_000 });
   const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
   const runButton = page.getByRole('button', { name: /Запустить код/ });
   await editor.fill("program FirstRun; begin Writeln('FIRST_RUN_OK'); end.");
@@ -85,7 +85,7 @@ test('editor runs a second changed program without reloading the page', async ({
 test('ReadLn accepts a scalar variable after applying console input', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/#/editor');
-  await expect(page.locator('.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('.compiler-status.compiler-ready')).toBeVisible({ timeout: 90_000 });
   const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
   await editor.fill("program InputDemo;\nvar\n  age: integer;\nbegin\n  ReadLn(age);\n  Writeln(age);\nend.");
   await page.getByLabel('Входные данные').fill('23');
@@ -107,7 +107,7 @@ test('all 30 lesson code examples compile and run in the same editor session', a
   test.setTimeout(240_000);
   const { allLessons } = await import('../src/data/courses');
   await page.goto('/#/editor');
-  await expect(page.locator('.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('.compiler-status.compiler-ready')).toBeVisible({ timeout: 90_000 });
   const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
   const stdin = page.getByLabel('Входные данные');
   const applyInput = page.getByRole('button', { name: /Применить ввод/ });
