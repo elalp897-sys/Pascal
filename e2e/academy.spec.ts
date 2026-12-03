@@ -61,6 +61,30 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
   await taskCard.getByRole('button', { name: /Решить/ }).click();
   await expect(page.getByRole('heading', { name: 'Редактор Pascal' })).toBeVisible();
   await expect(page.locator('.editor-task-brief')).toContainText('Hello, Pascal!');
+  const assetDiagnostics = await page.evaluate(async () => {
+    const timeout = (ms: number) => AbortSignal.timeout(ms);
+    const manifestResponse = await fetch('/pascal-compiler/rtl/manifest.json', { signal: timeout(20_000) });
+    const manifestText = await manifestResponse.text();
+    if (!manifestResponse.ok) return { manifestStatus: manifestResponse.status, error: manifestText.slice(0, 300) };
+    const manifest = JSON.parse(manifestText) as { units: Array<{ filename: string }> };
+    const unitResults = await Promise.all(manifest.units.map(async (unit) => {
+      const response = await fetch('/pascal-compiler/rtl/' + unit.filename, { signal: timeout(20_000) });
+      return response.ok ? null : unit.filename + ' (' + response.status + ')';
+    }));
+    const wasm = await fetch('/pascal-compiler/pas2js.wasm', { signal: timeout(30_000) });
+    const bytes = wasm.ok ? (await wasm.arrayBuffer()).byteLength : 0;
+    return {
+      manifestStatus: manifestResponse.status,
+      rtlUnits: manifest.units.length,
+      missingUnits: unitResults.filter(Boolean),
+      wasmStatus: wasm.status,
+      wasmType: wasm.headers.get('content-type'),
+      wasmBytes: bytes,
+    };
+  });
+  if (assetDiagnostics.manifestStatus !== 200 || assetDiagnostics.missingUnits?.length || assetDiagnostics.wasmStatus !== 200 || assetDiagnostics.wasmBytes < 8_000_000) {
+    throw new Error('Проверка локальных файлов компилятора не пройдена: ' + JSON.stringify(assetDiagnostics));
+  }
   const compilerStatus = page.locator('.compiler-status');
   await expect(compilerStatus).toBeVisible({ timeout: 90_000 });
   const compilerState = await compilerStatus.getAttribute('class') || '';
