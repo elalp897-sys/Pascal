@@ -82,6 +82,19 @@ test('editor runs a second changed program without reloading the page', async ({
   await expect(page.locator('.output-line').filter({ hasText: 'SECOND_RUN_OK' })).toBeVisible({ timeout: 15_000 });
 });
 
+test('editor autocomplete supports keyboard selection and automatic indentation', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/#/editor');
+  await expect(page.locator('.compiler-status.compiler-ready')).toBeVisible({ timeout: 90_000 });
+  const editor = page.getByRole('textbox', { name: 'Редактор Pascal' });
+  await editor.fill('beg');
+  await editor.press('ArrowDown');
+  await editor.press('Enter');
+  await expect(editor).toHaveValue('begin');
+  await editor.press('Enter');
+  await expect(editor).toHaveValue('begin\n  ');
+});
+
 test('ReadLn accepts a scalar variable after applying console input', async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto('/#/editor');
