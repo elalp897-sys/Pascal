@@ -87,9 +87,9 @@ describe('local app state', () => {
   });
 
   it('unlocks the full practice collection only after all 60 tasks', () => {
-    const complete = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 59 }, (_, index) => 'task-' + index) } };
+    const complete = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 60 }, (_, index) => 'task-' + index) } };
     expect(unlockedAchievementIds(complete)).toContain('all-tasks');
-    const partial = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 60 }, (_, index) => 'task-' + index) } };
+    const partial = { ...seed, progress: { ...seed.progress, solvedTasks: Array.from({ length: 59 }, (_, index) => 'task-' + index) } };
     expect(unlockedAchievementIds(partial)).not.toContain('all-tasks');
   });
 
