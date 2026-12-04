@@ -37,10 +37,11 @@ if (precache.length === 0) throw new Error('Offline precache list is empty.');
 for (const asset of precache) {
   if (!(await exists(asset))) throw new Error(`Offline asset is missing: ${asset}`);
 }
-for (const icon of ['icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg', 'pascal-compiler/pas2js.wasm', 'pascal-compiler/rtl/manifest.json']) {
+for (const icon of ['icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg', 'pascal-compiler/pas2js.wasm', 'pascal-compiler/rtl/manifest.json', 'tp5/tp5c.wasm', 'tp5/TP5-WASM-LICENSE.txt']) {
   if (!(await exists(icon))) throw new Error(`PWA icon missing: ${icon}`);
 }
 if (!precache.includes('pascal-compiler/pas2js.wasm')) throw new Error('The WebAssembly compiler is not in the offline precache.');
+if (!precache.includes('tp5/tp5c.wasm')) throw new Error('The TP5-WASM compiler is not in the offline precache.');
 const rtlManifest = JSON.parse(await readFile(path.join(dist, 'pascal-compiler/rtl/manifest.json'), 'utf8'));
 for (const unit of rtlManifest.units || []) {
   const file = `pascal-compiler/rtl/${unit.filename}`;
