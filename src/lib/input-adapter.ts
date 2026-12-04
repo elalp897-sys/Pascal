@@ -98,16 +98,25 @@ export function adaptConsoleInput(source: string, input: string): AdaptedInput {
   const codeMask = maskPascalNonCode(source);
   const declarations = codeMask.matchAll(/(?:\bvar\b|[;\n\r])\s*([a-z_]\w*(?:\s*,\s*[a-z_]\w*)*)\s*:\s*(integer|longint|smallint|byte|word|real|double|boolean|string|char)\b/gi);
   const variableTypes = new Map<string, string>();
+  const arrayElementTypes = new Map<string, string>();
+  const arrayDeclarations = codeMask.matchAll(/\\b([a-z_]\\w*)\\s*:\\s*array\\s*\\[[^\\]]+\\]\\s*of\\s*(integer|longint|smallint|byte|word|real|double|boolean|string|char)\\b/gi);
 
   for (const match of declarations) {
     const names = match[1].split(',').map((name) => name.trim().toLowerCase());
     for (const name of names) variableTypes.set(name, match[2].toLowerCase());
   }
+  for (const match of arrayDeclarations) arrayElementTypes.set(match[1].toLowerCase(), match[2].toLowerCase());
 
-  const typeOf = (name: string): string => {
-    const type = variableTypes.get(name.toLowerCase());
+  const typeOf = (target: string): string => {
+    const match = /^([a-z_]\\w*)(?:\\s*\\[\\s*[^\\]\\r\\n]+\\s*\\])?$/i.exec(target.trim());
+    if (!match) {
+      throw new Error('Ввод поддерживает простые имена переменных и обращения к элементам одномерных массивов, например values[i].');
+    }
+    const name = match[1].toLowerCase();
+    const isArrayElement = target.includes('[');
+    const type = isArrayElement ? arrayElementTypes.get(name) : variableTypes.get(name);
     if (!type) {
-      throw new Error(`Не удалось определить тип переменной ${name}. Объяви её в разделе var и используй поддерживаемый тип: Integer, Real, Boolean, String или Char.`);
+      throw new Error(`Не удалось определить тип ${isArrayElement ? 'массива' : 'переменной'} ${match[1]}. Объяви её в разделе var и используй поддерживаемый скалярный тип.`);
     }
     return type;
   };
@@ -132,7 +141,7 @@ export function adaptConsoleInput(source: string, input: string): AdaptedInput {
       const number = Number(value);
       const [min, max] = limits[type];
       if (!Number.isSafeInteger(number) || number < min || number > max) throw new Error(`Значение ${variable} должно быть в диапазоне от ${min} до ${max}.`);
-      return `${variable} := ${value}`;
+      return `${variable.trim()} := ${value}`;
     }
     if (/^(real|double)$/.test(type)) {
       if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/.test(value)) throw new Error(`Для ${variable} нужно вещественное число, получено: «${rawValue}».`);
