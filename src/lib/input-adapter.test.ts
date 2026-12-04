@@ -67,9 +67,20 @@ describe('adaptConsoleInput', () => {
     expect(hasConsoleInput("begin Write('ReadLn(age)'); { ReadLn(age); } end.")).toBe(false);
   });
 
-  it('rejects array elements and expressions as ReadLn arguments', () => {
-    expect(() => adaptConsoleInput('var a: integer; begin ReadLn(a + 1); end.', '12')).toThrow('простые имена скалярных переменных');
-    expect(() => adaptConsoleInput('var a: array[1..3] of integer; begin ReadLn(a[1]); end.', '12')).toThrow('простые имена скалярных переменных');
+  it('supports input into a statically indexed array element', () => {
+    const result = adaptConsoleInput('var values: array[1..3] of integer; begin ReadLn(values[1]); end.', '25');
+    expect(result.source).toContain('values[1] := 25;');
+    expect(result.count).toBe(1);
+  });
+
+  it('supports input into an array element using a variable index', () => {
+    const result = adaptConsoleInput('var i: integer; values: array[1..3] of integer; begin i := 2; ReadLn(values[i]); end.', '31');
+    expect(result.source).toContain('values[i] := 31;');
+    expect(result.count).toBe(1);
+  });
+
+  it('rejects expressions as ReadLn arguments', () => {
+    expect(() => adaptConsoleInput('var a: integer; begin ReadLn(a + 1); end.', '12')).toThrow('элементы одномерных массивов');
   });
 
 });
