@@ -21,10 +21,11 @@ scope.addEventListener('message', async (event) => {
   try {
     post({ type: 'phase', phase: 'compiling' });
     const asset = (name: string) => new URL(name, request.assetsBase).href;
-    const [compilerModule, runtimeModule, screenModule] = await Promise.all([
+    const [compilerModule, runtimeModule, screenModule, terminalModule] = await Promise.all([
       import(/* @vite-ignore */ asset('compiler.js')),
       import(/* @vite-ignore */ asset('runtime.js')),
       import(/* @vite-ignore */ asset('screen.js')),
+      import(/* @vite-ignore */ asset('terminal.js')),
     ]);
 
     const compilerResponse = await fetch(asset('tp5c.wasm'));
@@ -63,12 +64,13 @@ scope.addEventListener('message', async (event) => {
     const host = new runtimeModule.Host({
       write: (fd: number, bytes: Uint8Array) => {
         const text = decoder.decode(bytes, { stream: true });
+        screen.print(bytes);
         if (text) post({ type: 'output', fd, text });
       },
       input,
-      files: new Map(),
+      files: new Map([...projectFiles].filter(([name]) => !/\\.(pas|inc)$/i.test(name))),
       clock: {
-        nowMs: () => Date.now(),
+        nowMs: () => Date.now() - new Date().getTimezoneOffset() * 60_000,
         advance: (milliseconds: number) => {
           const until = performance.now() + Math.max(0, milliseconds);
           while (performance.now() < until) { /* Keep blocking work inside the disposable worker. */ }
@@ -83,6 +85,19 @@ scope.addEventListener('message', async (event) => {
     const result = host.runMain(programInstance);
     const remaining = decoder.decode();
     if (remaining) post({ type: 'output', fd: 1, text: remaining });
+    const projectSource = [request.source, ...(request.files ?? []).map((file) => file.content)].join('\n');
+    if (/\\buses\\b[\\s\\S]{0,100}\\bcrt\\b/i.test(projectSource)) {
+      const cells = screen.cells;
+      const lines = Array.from({ length: terminalModule.ROWS }, (_, row) => {
+        let line = '';
+        for (let column = 0; column < terminalModule.COLS; column += 1) {
+          line += terminalModule.CP437[cells[(row * terminalModule.COLS + column) * 2]] ?? ' ';
+        }
+        return line.replace(/\\s+$/, '');
+      });
+      const terminalText = lines.join('\n').trimEnd();
+      if (terminalText) post({ type: 'output', fd: 1, text: `\\n${terminalText}\\n` });
+    }
     post({ type: 'done', code: result.code, halted: result.halted });
   } catch (error) {
     post({ type: 'error', text: error instanceof Error ? error.message : String(error) });
