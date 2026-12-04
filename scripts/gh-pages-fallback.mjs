@@ -26,16 +26,20 @@ for (const item of Object.values(manifest)) {
 }
 // The compiler package stores its RTL as many .pas files. Vite does not see
 // these dynamic fetches as imported assets, so add the complete copied tree.
-async function addDirectoryFiles(directory, prefix = '') {
+async function addDirectoryFiles(directory, assetRoot, prefix = '') {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) await addDirectoryFiles(new URL(`${entry.name}/`, directory), relative);
-    else if (entry.isFile()) assets.add(`pascal-compiler/${relative}`);
+    if (entry.isDirectory()) await addDirectoryFiles(new URL(`${entry.name}/`, directory), assetRoot, relative);
+    else if (entry.isFile()) assets.add(`${assetRoot}/${relative}`);
   }
 }
 const compilerDirectory = new URL('../dist/pascal-compiler/', import.meta.url);
 await access(new URL('pas2js.wasm', compilerDirectory));
-await addDirectoryFiles(compilerDirectory);
+await addDirectoryFiles(compilerDirectory, 'pascal-compiler');
+
+const tp5Directory = new URL('../dist/tp5/', import.meta.url);
+await access(new URL('tp5c.wasm', tp5Directory));
+await addDirectoryFiles(tp5Directory, 'tp5');
 const precache = [...assets].filter((file) => !file.endsWith('.map')).sort();
 const swPath = new URL('../dist/sw.js', import.meta.url);
 let sw = await readFile(swPath, 'utf8');
