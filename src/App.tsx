@@ -5,17 +5,18 @@ import {
   ChevronDown, ChevronRight, CircleHelp, ClipboardCheck, Code2, Download, FileCode2, Flame,
   GraduationCap, Grid3X3, Home, Lightbulb, Menu, MessageSquare, Moon, Play, Plus, Rocket, RotateCcw, Save,
   Search, Settings, ShieldCheck, Sparkles, Sun, Terminal, Trophy, Upload, UserRound, Workflow,
-  X, Zap, Repeat, GitBranch, LockKeyhole, Trash2, ExternalLink, Users, GitCompareArrows, Gamepad2,
+  X, Zap, Repeat, GitBranch, LockKeyhole, Trash2,
 } from 'lucide-react';
 import type { AppState, Page, SavedProgram, UiSettings } from './types';
 import { allLessons, modules, pascalGlossary, practiceTasks, quizQuestions } from './data/courses';
 import { buildBackup, clearAppData, createDefaultState, loadAppState, loadUiSettings, makeProgram, parseBackup, saveAppState, saveUiSettings, unlockedAchievementIds } from './lib/state';
 import { executeCompiledProgram, Pas2JsWasmProvider, type RunOutput } from './lib/compiler';
 import { adaptConsoleInput, hasConsoleInput } from './lib/input-adapter';
+import { MAX_SOURCE_BYTES, MAX_SOURCE_CHARS, PROGRAM_RUN_TIMEOUT_MS } from './lib/compiler-config';
 
 const pageLabels: Record<Page, string> = {
   dashboard: 'Главная', learn: 'Обучение', practice: 'Практика', editor: 'Редактор кода',
-  achievements: 'Достижения', polytech: 'Политех', profile: 'Профиль', settings: 'Настройки',
+  achievements: 'Достижения', profile: 'Профиль', settings: 'Настройки',
 };
 
 const navItems: Array<{ id: Page; label: string; icon: typeof Home; group: string }> = [
@@ -24,7 +25,6 @@ const navItems: Array<{ id: Page; label: string; icon: typeof Home; group: strin
   { id: 'practice', label: 'Практика', icon: ClipboardCheck, group: 'ПРОСТРАНСТВО' },
   { id: 'editor', label: 'Редактор кода', icon: Code2, group: 'ИНСТРУМЕНТЫ' },
   { id: 'achievements', label: 'Достижения', icon: Trophy, group: 'ИНСТРУМЕНТЫ' },
-  { id: 'polytech', label: 'Политех', icon: Users, group: 'СООБЩЕСТВО' },
 ];
 
 const avatarOptions = ['🧑‍💻', '👩‍💻', '🦊', '🐼', '🦉', '🐸', '🚀', '🤖'];
@@ -54,7 +54,7 @@ function extractDiagnosticLine(message: string): number | null {
 
 
 function readPageFromLocation(): Page | null {
-  const allowed: Page[] = ['dashboard', 'learn', 'practice', 'editor', 'achievements', 'polytech', 'profile', 'settings'];
+  const allowed: Page[] = ['dashboard', 'learn', 'practice', 'editor', 'achievements', 'profile', 'settings'];
   const hashKey = window.location.hash.replace(/^#\/?/, '').split('/')[0] as Page;
   if (allowed.includes(hashKey)) return hashKey;
 
@@ -76,7 +76,7 @@ function progressPercent(state: AppState) {
   return Math.round((state.progress.completedLessons.length / allLessons.length) * 100);
 }
 
-function calculateCodeits(state: AppState) {
+function calculateExperience(state: AppState) {
   const quizPoints = state.progress.testResults.reduce((total, result) => total + Math.round(30 * result.score / Math.max(1, result.total)), 0);
   return state.progress.completedLessons.length * 40
     + state.progress.solvedTasks.length * 25
@@ -122,7 +122,7 @@ function Sidebar({ page, navigate, profile, progress, open, onClose }: {
           <span className="online-dot" />
         </div>
         <nav className="sidebar-nav" aria-label="Основная навигация">
-          {['ПРОСТРАНСТВО', 'ИНСТРУМЕНТЫ', 'СООБЩЕСТВО'].map((group) => (
+          {['ПРОСТРАНСТВО', 'ИНСТРУМЕНТЫ'].map((group) => (
             <div className="nav-group" key={group}>
               <div className="nav-group-label">{group}</div>
               {navItems.filter((item) => item.group === group).map((item) => {
@@ -186,7 +186,7 @@ function Dashboard({ state, navigate, onSelectLesson, onOpenTask }: {
   const today = new Date();
   const daySeed = today.getFullYear() * 372 + today.getMonth() * 31 + today.getDate();
   const dailyTask = practiceTasks[daySeed % practiceTasks.length];
-  const xp = calculateCodeits(state);
+  const xp = calculateExperience(state);
   const level = Math.floor(xp / 200) + 1;
   const levelProgress = xp % 200 / 200 * 100;
   const achievements = [
@@ -197,7 +197,7 @@ function Dashboard({ state, navigate, onSelectLesson, onOpenTask }: {
   return <div className="page-stack">
     <section className="hero-panel">
       <div className="hero-copy">
-        <div className="hero-pill"><Sparkles size={13} /> ТВОЯ ПЕРВАЯ СТРОКА КОДА — ЗДЕСЬ</div>
+        <div className="hero-pill"><Code2 size={13} /> ТВОЯ ПЕРВАЯ СТРОКА КОДА — ЗДЕСЬ</div>
         <h1>Программирование<br /><span>начинается с тебя.</span></h1>
         <p>Изучай Pascal в своём темпе: понятные уроки, практика и настоящий компилятор прямо в браузере.</p>
         <div className="hero-actions"><button className="btn btn-primary" onClick={() => { onSelectLesson(nextLesson.id); navigate('learn'); }}>Продолжить обучение <ArrowRight size={16} /></button><button className="btn btn-ghost-light" onClick={() => navigate('editor')}><Code2 size={16} /> Открыть редактор</button></div>
@@ -228,7 +228,7 @@ function Dashboard({ state, navigate, onSelectLesson, onOpenTask }: {
       </section>
       <section className="surface-card xp-level-card">
         <div className="xp-level-top"><div><span className="eyebrow">ТВОЙ УРОВЕНЬ</span><h2>Уровень {level}</h2></div><div className="xp-level-icon"><Trophy size={20} /></div></div>
-        <div className="xp-total"><strong>{xp}</strong><span>КОДИТЫ</span><small> / {level * 200} до следующего уровня</small></div>
+        <div className="xp-total"><strong>{xp}</strong><span>ОПЫТ</span><small> / {level * 200} до следующего уровня</small></div>
         <div className="xp-progress"><i style={{ width: `${levelProgress}%` }} /></div>
         <p>Уроки, решённые задачи и серия занятий приносят опыт.</p>
       </section>
@@ -422,7 +422,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
       return;
     }
     if (code.trim().length === 0) { onToast('Добавь код перед запуском.', 'info'); return; }
-    if (new TextEncoder().encode(code).byteLength > 50_000) { onToast('Лимит исходного кода — 50 КБ.', 'error'); return; }
+    if (new TextEncoder().encode(code).byteLength > MAX_SOURCE_BYTES) { onToast('Исходный файл превышает лимит 1 МиБ в UTF-8.', 'error'); return; }
     const provider = providerRef.current;
     if (!provider) { onToast('Компилятор ещё не готов.', 'info'); return; }
     setBusy(true); setOutput([]); setActiveTab('output'); setDiagnosticLine(null); setSuggestions([]);
@@ -445,7 +445,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
       }
       setOutput([{ type: 'stdout', text: `Компиляция успешна · pas2js ${result.version || compilerVersion}` }]);
       const runLines: RunOutput[] = [];
-      await executeCompiledProgram(result.js, (item) => { runLines.push(item); setOutput((current) => [...current.filter((entry) => entry.text !== 'Компиляция...'), item]); }, 2500);
+      await executeCompiledProgram(result.js, (item) => { runLines.push(item); setOutput((current) => [...current.filter((entry) => entry.text !== 'Компиляция...'), item]); }, PROGRAM_RUN_TIMEOUT_MS);
       setOutput((current) => current.filter((item) => item.text !== 'Компиляция...'));
       if (activeTask?.expected) {
         const actual = runLines.filter((line) => line.type === 'stdout').map((line) => line.text.trim()).join('\n');
@@ -572,7 +572,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
   return <div className="page-stack editor-page">
     <SectionHeading eyebrow="PLAYGROUND" title="Редактор Pascal" description="Пиши код, компилируй его локально и смотри результат выполнения." right={<div className={`compiler-status compiler-${compilerStatus}`}><span />{compilerStatus === 'ready' ? `Компилятор готов · ${compilerVersion}` : compilerStatus === 'loading' ? 'Загрузка WASM-компилятора…' : compilerStatus === 'error' ? 'Ошибка компилятора' : 'Компилятор не запущен'}</div>} />
     <div className="compiler-security-note"><ShieldCheck size={16} /><span><strong>Локальное выполнение.</strong> Исходный код не отправляется на сервер. Компиляция и запуск выполняются в отдельных Worker; запуск изолирован sandbox iframe и ограничен по времени.</span><button onClick={() => setShowCompilerNote((value) => !value)}>{showCompilerNote ? 'Скрыть' : 'Подробнее'}</button></div>
-    {showCompilerNote && <div className="compiler-note-detail">Используется Free Pascal pas2js 3.3.1 в WebAssembly. Для учебных программ Read(x), ReadLn(x), Read(a, b) и ReadLn(a, b) поддерживаются через поле входных данных. Значения подставляются перед компиляцией. Это ограниченный учебный адаптер, а не полноценный интерактивный stdin FPC. Ограничение времени выполнения — 2,5 секунды; размер исходника — 50 КБ.</div>}
+    {showCompilerNote && <div className="compiler-note-detail">Используется Free Pascal pas2js 3.3.1 в WebAssembly. Это компиляторный frontend, который переводит поддерживаемый Object Pascal в JavaScript, а не настольный FPC и не генератор wasm32-wasi. Один исходный файл — до 1 МиБ UTF-8; ожидание компиляции — до 120 секунд, выполнение — до 10 секунд. Read/ReadLn обслуживаются учебным адаптером для скалярных переменных и элементов одномерных массивов. Полноценный интерактивный stdin, пользовательские многомодульные FPC-проекты и системные API не реализованы.</div>}
     {activeTask && <section className="editor-task-brief surface-card"><div className="editor-task-brief-heading"><span><ClipboardCheck size={15} /> ЗАДАНИЕ В РЕДАКТОРЕ</span><button className="text-action" onClick={() => setShowTaskHint((value) => !value)}>{showTaskHint ? 'Скрыть подсказку' : 'Показать подсказку'} <Lightbulb size={14} /></button></div><h2>{activeTask.title || 'Практическое задание'}</h2><p>{activeTask.prompt || 'Выполни задание в редакторе и проверь результат.'}</p>{showTaskHint && activeTask.hint && <div className="editor-task-hint">{activeTask.hint}</div>}</section>}
     {consecutiveErrors >= 5 && <section className="editor-study-hint surface-card"><div><strong>Пять ошибок подряд</strong><p>Похоже, эту тему стоит повторить. Перечитай подходящий урок и попробуй снова.</p></div><button className="btn btn-secondary" onClick={() => { const line = diagnosticLine ? (code.split('\n')[diagnosticLine - 1] || '') : code; const topic = /\bread(?:ln)?\b/i.test(line) ? 'scalar-input' : /\barray\b|\[[^]]+\]/i.test(line) ? 'array-search' : /\b(for|while|repeat)\b/i.test(line) ? 'nested-loops-advanced' : /\b(if|and|or|not)\b/i.test(line) ? 'compound-conditions' : 'debugging'; onOpenLesson(topic); }}><BookOpen size={14} /> Перечитать урок</button><button className="icon-btn" aria-label="Скрыть подсказку" onClick={() => setConsecutiveErrors(0)}><X size={15} /></button></section>}
     <div className="editor-workspace">
@@ -584,83 +584,20 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
         <div className="editor-canvas">
           <div className="line-numbers" aria-hidden="true">{Array.from({ length: lineCount }, (_, index) => <span key={index} className={diagnosticLine === index + 1 ? 'error-line' : ''}>{index + 1}</span>)}</div>
           {editorPreferences.syntaxHighlight && <pre className="editor-highlight" aria-hidden="true" style={{ fontSize: editorPreferences.fontSize }}>{code.split('\n').map((line, index) => <span className={diagnosticLine === index + 1 ? 'highlight-line error-line' : 'highlight-line'} key={index}>{renderPascalLine(line)}{'\n'}</span>)}</pre>}
-          <textarea ref={editorRef} aria-label="Редактор Pascal" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} style={{ fontSize: editorPreferences.fontSize, height: `${Math.max(335, lineCount * editorPreferences.fontSize * 1.8 + 32)}px`, color: editorPreferences.syntaxHighlight ? 'transparent' : undefined, WebkitTextFillColor: editorPreferences.syntaxHighlight ? 'transparent' : undefined }} onChange={(event) => { setCode(event.target.value); setDiagnosticLine(null); setStdinReady(false); updateSuggestions(event.target.value, event.target.selectionStart); }} onKeyDown={handleEditorKeyDown} />
+          <textarea ref={editorRef} aria-label="Редактор Pascal" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} maxLength={MAX_SOURCE_CHARS} style={{ fontSize: editorPreferences.fontSize, height: `${Math.max(335, lineCount * editorPreferences.fontSize * 1.8 + 32)}px`, color: editorPreferences.syntaxHighlight ? 'transparent' : undefined, WebkitTextFillColor: editorPreferences.syntaxHighlight ? 'transparent' : undefined }} onChange={(event) => { setCode(event.target.value); setDiagnosticLine(null); setStdinReady(false); updateSuggestions(event.target.value, event.target.selectionStart); }} onKeyDown={handleEditorKeyDown} />
           {suggestions.length > 0 && <div className="editor-completions" role="listbox" aria-label="Подсказки Pascal">{suggestions.map((item, index) => <button key={item} type="button" role="option" aria-selected={selectedSuggestionIndex === index} className={selectedSuggestionIndex === index ? 'active' : ''} onMouseDown={(event) => event.preventDefault()} onClick={() => acceptSuggestion(item)}><Code2 size={13} /> {item}<span>{pascalKeywordSet.has(item.toLowerCase()) ? 'Ключевое слово' : pascalBuiltinSet.has(item.toLowerCase()) ? 'Команда / тип' : 'Pascal'} · Tab ↵</span></button>)}</div>}
         </div>
-        <div className="editor-footer"><div><span className="editor-language-dot" /> Pascal</div><span>{code.length.toLocaleString('ru-RU')} / 50 000 символов</span><span>Строк: {lineCount}</span><span>UTF-8</span></div>
+        <div className="editor-footer"><div><span className="editor-language-dot" /> Pascal</div><span>{code.length.toLocaleString('ru-RU')} символов · {Math.ceil(new TextEncoder().encode(code).byteLength / 1024).toLocaleString('ru-RU')} КБ UTF-8</span><span>Строк: {lineCount}</span><span>UTF-8</span></div>
         <div className="stdin-panel"><div className="stdin-heading"><label htmlFor="pascal-stdin">Входные данные <span>ReadLn(age) — одно значение; ReadLn(a, b) — значения по порядку</span></label><button className={stdinReady ? 'input-apply-btn applied' : 'input-apply-btn'} onClick={applyInput}><CheckCircle2 size={14} /> {stdinReady ? 'Ввод применён' : 'Применить ввод'}</button></div><textarea id="pascal-stdin" value={stdin} onChange={(event) => { setStdin(event.target.value); setStdinReady(false); }} placeholder={'Например, для ReadLn(age):\n18\n\nДля ReadLn(a, b):\n12 34'} rows={3} /><small className="stdin-help">{stdinReady ? 'Данные готовы к следующему запуску. Изменение кода или ввода потребует повторного применения.' : 'После ввода нажми «Применить ввод», затем запускай программу.'}</small></div>
         <div className="editor-runbar"><div className="run-shortcut"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> — запустить</div><button className="btn btn-run" disabled={busy || compilerStatus !== 'ready'} onClick={() => void run()}>{busy ? <><span className="spinner" /> Выполнение…</> : <><Play size={16} fill="currentColor" /> Запустить код</>}</button></div>
       </div>
       <div className="editor-output-panel surface-card"><div className="output-panel-head"><div className="output-tabs"><button className={activeTab === 'output' ? 'active' : ''} onClick={() => setActiveTab('output')}><Terminal size={14} /> Консоль</button><button className={activeTab === 'diagnostics' ? 'active' : ''} onClick={() => setActiveTab('diagnostics')}><Activity size={14} /> Диагностика</button></div><button className="icon-btn small" aria-label="Очистить консоль" onClick={() => setOutput([])}><Trash2 size={14} /></button></div><div className="output-content" aria-live="polite">{output.length === 0 ? <div className="output-empty"><div className="output-empty-icon"><Terminal size={23} /></div><strong>Ожидание запуска</strong><span>Нажми «Запустить код», чтобы увидеть результат.</span><small>Вывод программы появится здесь.</small></div> : output.map((item, index) => <pre className={`output-line output-${item.type}`} key={`${index}-${item.text}`}>{item.type === 'stdout' ? <span className="output-prefix">›</span> : item.type === 'stderr' ? <span className="output-prefix">×</span> : <span className="output-prefix">✓</span>}{item.text}</pre>)}</div><div className="output-panel-foot"><span className="console-ready-dot" /> Консоль готова <span>·</span> Время выполнения до 2,5 сек.</div></div>
     </div>
     <div className="editor-capabilities"><div><ShieldCheck size={16} /><span>Без отправки кода на сервер</span></div><div><Zap size={16} /><span>Компиляция в WebAssembly</span></div><div><LockKeyhole size={16} /><span>Изолированный iframe</span></div><div><Download size={16} /><span>Автосохранение в локальный профиль</span></div></div>
-    <div className="input-limitation"><CircleHelp size={16} /><div><strong>О вводе данных</strong><p>Учебный адаптер принимает Read(x), ReadLn(x), Read(a, b) и ReadLn(a, b) для скалярных переменных. Укажи значения в поле «Входные данные» выше. Для нескольких переменных можно разделять значения пробелами. Ввод в массивы, выражения внутри Read и интерактивный ввод во время выполнения пока не поддерживаются.</p></div></div>
+    <div className="input-limitation"><CircleHelp size={16} /><div><strong>О вводе данных</strong><p>Учебный адаптер принимает Read(x), ReadLn(x), Read(a, b) и ReadLn(a, b) для скалярных переменных. Укажи значения в поле «Входные данные» выше. Для нескольких переменных можно разделять значения пробелами. Поддерживаются простые скалярные переменные и элементы одномерных массивов с простым скалярным типом элемента (например, ReadLn(values[i])). Выражения как аргументы Read, многомерные массивы, записи и интерактивный ввод во время выполнения этим адаптером не поддерживаются.</p></div></div>
   </div>;
 }
 
-
-function PolytechPage({ state, openEditor }: { state: AppState; openEditor: (code: string) => void }) {
-  const [friendCode, setFriendCode] = useState('');
-  const [selectedFix, setSelectedFix] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
-  const ownCode = state.progress.draftProgram?.code || starterCode;
-  const ownLines = ownCode.split('\n');
-  const friendLines = friendCode.split('\n');
-  const diffLength = Math.max(ownLines.length, friendLines.length);
-  const changedLines = friendCode.trim()
-    ? Array.from({ length: diffLength }, (_, index) => ownLines[index] !== friendLines[index]).filter(Boolean).length
-    : 0;
-  const codeits = calculateCodeits(state);
-  const level = Math.floor(codeits / 200) + 1;
-  const progressToNext = (codeits % 200) / 2;
-  const demoPlayers = [
-    { name: 'LoopMaster', avatar: '🔁', points: 1480 },
-    { name: 'ArrayFox', avatar: '🦊', points: 1130 },
-    { name: 'BeginEnd', avatar: '🧩', points: 860 },
-    { name: 'ByteWizard', avatar: '🧙', points: 620 },
-  ];
-  const ranking = [...demoPlayers, { name: state.profile.name || 'Ты', avatar: state.profile.avatar, points: codeits, current: true }]
-    .sort((a, b) => b.points - a.points);
-  const currentRank = ranking.findIndex((player) => 'current' in player && player.current) + 1;
-  const choices = ['age := 18;', 'age == 18;', 'age : 18;'];
-  return <div className="page-stack polytech-page">
-    <SectionHeading eyebrow="СООБЩЕСТВО И СОРЕВНОВАНИЯ" title="Политех" description="Набирай Кодиты, тренируйся на мини-челленджах и сравнивай решения с друзьями." right={<div className="polytech-points-badge"><Trophy size={17} /><strong>{codeits}</strong><span>Кодитов</span></div>} />
-    <section className="polytech-hero surface-card">
-      <div className="polytech-hero-copy"><span className="eyebrow">ТВОЙ ПРОФИЛЬ В ПОЛИТЕХЕ</span><h2>{state.profile.avatar} {state.profile.name || 'Студент'} · уровень {level}</h2><p>За уроки и практику начисляются Кодиты. Сейчас твой результат хранится локально на этом устройстве.</p><div className="polytech-progress"><i style={{ width: progressToNext + '%' }} /></div><small>{codeits % 200} / 200 Кодитов до следующего уровня</small></div>
-      <div className="polytech-hero-stats"><div><strong>{state.progress.completedLessons.length}</strong><span>уроков</span></div><div><strong>{state.progress.solvedTasks.length}</strong><span>задач</span></div><div><strong>{state.progress.streak}</strong><span>дней подряд</span></div></div>
-    </section>
-    <div className="polytech-grid">
-      <section className="polytech-card surface-card">
-        <div className="polytech-card-heading"><div className="polytech-icon"><Trophy size={18} /></div><div><h2>Рейтинг</h2><p>Твоя позиция в учебном примере</p></div></div>
-        <div className="polytech-rank-line"><strong>#{currentRank}</strong><span>твоя позиция среди демо-профилей</span></div>
-        <div className="polytech-leaderboard">{ranking.map((player, index) => <div key={player.name} className={'polytech-leader-row ' + ('current' in player && player.current ? 'is-current' : '')}><span className="polytech-rank-number">{index + 1}</span><span className="polytech-avatar">{player.avatar}</span><strong>{player.name}</strong><span className="polytech-score">{player.points} Кодитов</span></div>)}</div>
-        <p className="polytech-note">Демо-соперники — вымышленные профили. Общего онлайн-рейтинга пока нет: GitHub Pages не хранит пользовательские аккаунты и очки на сервере.</p>
-      </section>
-      <section className="polytech-card surface-card">
-        <div className="polytech-card-heading"><div className="polytech-icon cyan"><GitCompareArrows size={18} /></div><div><h2>Сравнение кода</h2><p>Посмотри различия в своём и чужом решении</p></div></div>
-        <div className="polytech-code-labels"><span>ТВОЙ КОД</span><span>КОД ДРУГА</span></div>
-        <div className="polytech-code-panes"><pre aria-label="Твой код">{ownCode}</pre><textarea aria-label="Код друга" value={friendCode} onChange={(event) => setFriendCode(event.target.value)} placeholder="Вставь сюда код друга — сравнение работает прямо в браузере." /></div>
-        {friendCode.trim() ? <div className="polytech-diff-summary">{changedLines === 0 ? 'Строки совпадают.' : 'Отличаются строки: ' + changedLines + '.'} Сравнение построчное.</div> : <div className="polytech-diff-summary">Добавь код друга, чтобы увидеть сравнение.</div>}
-        {friendCode.trim() && <div className="polytech-diff-list">{Array.from({ length: diffLength }, (_, index) => <div key={index} className={'polytech-diff-row ' + (ownLines[index] === friendLines[index] ? 'same' : 'different')}><span>{index + 1}</span><code>{ownLines[index] || '∅'}</code><code>{friendLines[index] || '∅'}</code></div>)}</div>}
-        <button className="btn btn-secondary" onClick={() => openEditor(ownCode)}><Code2 size={15} /> Открыть свой код в редакторе</button>
-        <p className="polytech-note">Друзья могут обмениваться кодом вручную. Заявки в друзья и совместное редактирование в реальном времени требуют аккаунтов и сервера; эта версия работает полностью бесплатно и локально.</p>
-      </section>
-      <section className="polytech-card surface-card polytech-game-card">
-        <div className="polytech-card-heading"><div className="polytech-icon orange"><Gamepad2 size={18} /></div><div><h2>Охота на баги</h2><p>Найди ошибку и заработай практический опыт</p></div></div>
-        <div className="polytech-bug-code"><span className="bug-line-number">01</span><code>program FixMe;</code><span className="bug-line-number">02</span><code>var age: integer;</code><span className="bug-line-number">03</span><code>begin</code><span className="bug-line-number bug-error">04</span><code className="bug-error">  age = 18;</code><span className="bug-line-number">05</span><code>  Writeln(age);</code><span className="bug-line-number">06</span><code>end.</code></div>
-        <strong className="polytech-question">Что нужно исправить в строке 4?</strong>
-        <div className="polytech-choices">{choices.map((choice, index) => <button key={choice} className={selectedFix === index ? 'selected' : ''} onClick={() => { setSelectedFix(index); setChecked(false); }}>{choice}</button>)}</div>
-        <div className="polytech-game-footer">{checked ? <span className={selectedFix === 0 ? 'correct' : 'incorrect'}>{selectedFix === 0 ? 'Верно! В Pascal для присваивания используется :=' : 'Не совсем. Вспомни оператор присваивания :=.'}</span> : <span>Выбери вариант ответа.</span>}<button className="btn btn-primary" disabled={selectedFix === null} onClick={() => setChecked(true)}>Проверить</button></div>
-      </section>
-      <section className="polytech-card surface-card">
-        <div className="polytech-card-heading"><div className="polytech-icon"><Users size={18} /></div><div><h2>Друзья и команды</h2><p>Совместное обучение — следующий этап</p></div></div>
-        <div className="polytech-friends-empty"><Users size={26} /><strong>Обмен кодом уже доступен</strong><span>Вставьте решения друг друга в блок «Сравнение кода».</span></div>
-        <p className="polytech-note">Постоянный список друзей, приглашения и общие комнаты пока не активированы: для них нужна серверная синхронизация. Локальные профили не выдаются за реальные аккаунты.</p>
-        <a className="btn btn-secondary polytech-feedback-link" href="https://github.com/elalp897-sys/Pascal/issues/new" target="_blank" rel="noreferrer"><MessageSquare size={15} /> Обратная связь на GitHub <ExternalLink size={13} /></a>
-      </section>
-    </div>
-  </div>;
-}
 
 function AchievementsPage({ state }: { state: AppState }) {
   const completed = state.progress.completedLessons.length;
@@ -801,7 +738,7 @@ export default function App() {
   const saveDraft = useCallback((name: string, code: string) => setState((current) => {
     const previous = current.progress.draftProgram;
     if (previous?.name === name && previous.code === code) return current;
-    return { ...current, progress: { ...current.progress, draftProgram: { id: 'editor-draft', name: name.trim() || 'Черновик', code: code.slice(0, 50_000), updatedAt: new Date().toISOString() } } };
+    return { ...current, progress: { ...current.progress, draftProgram: { id: 'editor-draft', name: name.trim() || 'Черновик', code: code.slice(0, MAX_SOURCE_CHARS), updatedAt: new Date().toISOString() } } };
   }), []);
   const openEditor = (code: string, task?: EditorTaskContext) => { try { sessionStorage.setItem('pascal-academy-editor-code', JSON.stringify({ code })); if (task) sessionStorage.setItem('pascal-academy-active-task', JSON.stringify(task)); else sessionStorage.removeItem('pascal-academy-active-task'); if (task?.input) sessionStorage.setItem('pascal-academy-editor-input', task.input); else sessionStorage.removeItem('pascal-academy-editor-input'); } catch { /* Editor still opens with its default source if session storage is disabled. */ } navigate('editor'); };
 
@@ -862,7 +799,6 @@ export default function App() {
             });
           }} />}
           {page === 'achievements' && <AchievementsPage state={state} />}
-          {page === 'polytech' && <PolytechPage state={state} openEditor={(code) => openEditor(code)} />}
           {page === 'profile' && <ProfilePage state={state} updateProfile={updateProfile} onToast={showToast} />}
           {page === 'settings' && <SettingsPage settings={settings} setSettings={setSettings} state={state} onExport={exportData} onImport={importData} onClear={clearData} onToast={showToast} />}
         </motion.div></AnimatePresence>
