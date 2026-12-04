@@ -40,6 +40,54 @@ test('community navigation and demo features are removed from the curriculum', a
   await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible();
 });
 
+test('Turbo Pascal 5.0 WASM compiles procedures, arrays, units and true ReadLn input', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/#/editor');
+  await expect(page.getByRole('heading', { name: 'Редактор Pascal' })).toBeVisible({ timeout: 15_000 });
+  await page.getByLabel('Выбор компилятора').selectOption('tp5');
+
+  const files = page.locator('input[type="file"][accept=".pas,.inc,.txt,.dat"]');
+  await files.setInputFiles({
+    name: 'MATHUTIL.PAS',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(`unit MathUtil;
+interface
+function ScaleValue(Value: Integer): Integer;
+implementation
+function ScaleValue(Value: Integer): Integer;
+begin
+  ScaleValue := Value * 2;
+end;
+end.`),
+  });
+  await expect(page.locator('.project-files-bar')).toContainText('MATHUTIL.PAS');
+
+  await page.getByLabel('Редактор Pascal').fill(`program MultiFileInput;
+uses MathUtil;
+var
+  values: array[1..3] of Integer;
+  i, total: Integer;
+
+procedure SumValues;
+var
+  j: Integer;
+begin
+  total := 0;
+  for j := 1 to 3 do
+    total := total + values[j];
+end;
+
+begin
+  for i := 1 to 3 do
+    ReadLn(values[i]);
+  SumValues;
+  Writeln(ScaleValue(total));
+end.`);
+  await page.locator('#pascal-stdin').fill('4\\n5\\n6');
+  await page.getByRole('button', { name: 'Запустить код' }).click();
+  await expect(page.locator('.output-content')).toContainText('30', { timeout: 90_000 });
+});
+
 test('settings allow exporting the local backup', async ({ page }) => {
   await page.goto('/#/settings');
   const downloadPromise = page.waitForEvent('download');
