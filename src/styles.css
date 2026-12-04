@@ -842,37 +842,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline-colo
 .lesson-mode-switch { position:sticky; top:68px; z-index:4; display:flex; gap:5px; width:max-content; max-width:100%; padding:5px; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:0 10px 24px rgba(0,0,0,.08); }
 .lesson-mode-switch button { display:flex; align-items:center; gap:7px; padding:9px 13px; border:0; border-radius:10px; color:var(--text-2); background:transparent; font-size:10px; font-weight:800; cursor:pointer; }
 .lesson-mode-switch button:hover { color:var(--text); background:var(--surface-3); }
- strong { color:var(--text); font-size:18px; font-variant-numeric:tabular-nums; }
- span { font-size:9px; font-weight:800; }
- h2 { margin:7px 0; font-size:20px; letter-spacing:-.4px; }
- p { margin:0; max-width:620px; color:var(--text-2); font-size:11px; line-height:1.6; }
- i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--violet),var(--cyan)); }
- small { color:var(--muted); font-size:9px; }
- > div { display:flex; flex-direction:column; gap:5px; padding:14px 9px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); text-align:center; }
- strong { font-size:20px; font-variant-numeric:tabular-nums; }
- span { color:var(--muted); font-size:9px; }
-.cyan { color:var(--cyan); background:color-mix(in srgb,var(--cyan) 12%,transparent); }
-.orange { color:var(--orange); background:color-mix(in srgb,var(--orange) 12%,transparent); }
- h2 { margin:0 0 4px; font-size:13px; }
- p { margin:0; color:var(--muted); font-size:9px; }
- strong { color:var(--violet); font-size:23px; }
- span { color:var(--text-2); font-size:9px; }
-.is-current { border-color:color-mix(in srgb,var(--violet) 45%,var(--line)); background:color-mix(in srgb,var(--violet) 10%,var(--surface-2)); }
- strong { min-width:0; overflow:hidden; color:var(--text); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
- pre textarea { width:100%; min-width:0; min-height:180px; max-height:310px; margin:0; padding:11px; overflow:auto; border:1px solid var(--line); border-radius:10px; color:#e7ecdf; background:#12182b; font:10px/1.7 ui-monospace,Consolas,monospace; white-space:pre; }
- textarea { resize:vertical; outline:0; }
- textarea:focus { border-color:var(--violet); }
- textarea::placeholder { color:#7f8aa7; white-space:normal; }
-.different { background:rgba(255,154,112,.1); }
- span { color:var(--muted); font-size:8px; }
- code { min-width:0; overflow:hidden; color:var(--text-2); font:9px ui-monospace,Consolas,monospace; text-overflow:ellipsis; white-space:pre; }
- button { padding:9px 11px; border:1px solid var(--line); border-radius:9px; color:var(--text-2); background:var(--surface-2); font:10px ui-monospace,Consolas,monospace; text-align:left; cursor:pointer; }
- button.selected { border-color:var(--violet); color:var(--text); background:color-mix(in srgb,var(--violet) 12%,var(--surface-2)); }
- > span { color:var(--muted); font-size:9px; }
- > span.correct { color:var(--green); }
- > span.incorrect { color:#f08d87; }
- strong { color:var(--text); font-size:11px; }
- span { color:var(--muted); font-size:9px; }
 .editor-canvas textarea,.editor-highlight { font-size:14px; }
 .line-numbers { font-size:14px; line-height:1.8; }
 @media (max-width:580px) { .lesson-mode-switch { position:static; width:100%; justify-content:space-between; }.lesson-mode-switch button { flex:1; justify-content:center; padding:9px 6px; } }
