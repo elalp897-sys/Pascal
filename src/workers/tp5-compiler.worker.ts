@@ -68,7 +68,7 @@ scope.addEventListener('message', async (event) => {
         if (text) post({ type: 'output', fd, text });
       },
       input,
-      files: new Map([...projectFiles].filter(([name]) => !/\\.(pas|inc)$/i.test(name))),
+      files: new Map([...projectFiles].filter(([name]) => !/\.(pas|inc)$/i.test(name))),
       clock: {
         nowMs: () => Date.now() - new Date().getTimezoneOffset() * 60_000,
         advance: (milliseconds: number) => {
@@ -93,10 +93,10 @@ scope.addEventListener('message', async (event) => {
         for (let column = 0; column < terminalModule.COLS; column += 1) {
           line += terminalModule.CP437[cells[(row * terminalModule.COLS + column) * 2]] ?? ' ';
         }
-        return line.replace(/\\s+$/, '');
+        return line.replace(/\s+$/, '');
       });
       const terminalText = lines.join('\n').trimEnd();
-      if (terminalText) post({ type: 'output', fd: 1, text: `\\n${terminalText}\\n` });
+      if (terminalText) post({ type: 'output', fd: 1, text: `\n${terminalText}\n` });
     }
     post({ type: 'done', code: result.code, halted: result.halted });
   } catch (error) {
