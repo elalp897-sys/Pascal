@@ -86,7 +86,7 @@ scope.addEventListener('message', async (event) => {
     const remaining = decoder.decode();
     if (remaining) post({ type: 'output', fd: 1, text: remaining });
     const projectSource = [request.source, ...(request.files ?? []).map((file) => file.content)].join('\n');
-    if (/\\buses\\b[\\s\\S]{0,100}\\bcrt\\b/i.test(projectSource)) {
+    if (/\buses\b[\s\S]{0,100}\bcrt\b/i.test(projectSource)) {
       const cells = screen.cells;
       const lines = Array.from({ length: terminalModule.ROWS }, (_, row) => {
         let line = '';
