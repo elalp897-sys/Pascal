@@ -21,6 +21,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Fetch pinned TP5-WASM compiler source
+        run: |
+          mkdir -p .vendor/tpc
+          curl -fsSL https://codeload.github.com/xpqz/tpc/tar.gz/2b89f352dfa77edf5e536a8e94cb8c0060ceef95 | tar -xz --strip-components=1 -C .vendor/tpc
+
+      - name: Install Rust WebAssembly target
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Build TP5-WASM browser compiler
+        run: |
+          cargo build --release --lib --target wasm32-unknown-unknown --manifest-path .vendor/tpc/Cargo.toml
+          mkdir -p public/tp5
+          cp .vendor/tpc/target/wasm32-unknown-unknown/release/tp5c.wasm public/tp5/tp5c.wasm
+          cp .vendor/tpc/host/compiler.js .vendor/tpc/host/runtime.js .vendor/tpc/host/error.js .vendor/tpc/host/fmt_real.js .vendor/tpc/host/screen.js .vendor/tpc/host/vfs.js .vendor/tpc/host/terminal.js public/tp5/
+          cp .vendor/tpc/LICENSE public/tp5/TP5-WASM-LICENSE.txt
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
