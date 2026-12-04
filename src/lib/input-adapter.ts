@@ -181,8 +181,8 @@ export function adaptConsoleInput(source: string, input: string): AdaptedInput {
 
     const maskedArgs = codeMask.slice(open + 1, close - 1);
     const variables = maskedArgs.split(',').map((name) => name.trim()).filter(Boolean);
-    if (variables.length === 0 || variables.some((name) => !/^[a-z_]\w*$/i.test(name))) {
-      throw new Error('В учебном режиме Read и ReadLn должны получать простые имена скалярных переменных, например ReadLn(age) или ReadLn(a, b).');
+    if (variables.length === 0 || variables.some((name) => !/^([a-z_]\w*)(?:\s*(?:\[[^\r\n\]]+\]))?$/i.test(name))) {
+      throw new Error('Read и ReadLn принимают простые имена переменных или элементы одномерных массивов: ReadLn(age), ReadLn(values[i]).');
     }
 
     const isReadLn = command === 'readln';
