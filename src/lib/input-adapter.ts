@@ -99,7 +99,7 @@ export function adaptConsoleInput(source: string, input: string): AdaptedInput {
   const declarations = codeMask.matchAll(/(?:\bvar\b|[;\n\r])\s*([a-z_]\w*(?:\s*,\s*[a-z_]\w*)*)\s*:\s*(integer|longint|smallint|byte|word|real|double|boolean|string|char)\b/gi);
   const variableTypes = new Map<string, string>();
   const arrayElementTypes = new Map<string, string>();
-  const arrayDeclarations = codeMask.matchAll(/\\b([a-z_]\\w*)\\s*:\\s*array\\s*\\[[^\\]]+\\]\\s*of\\s*(integer|longint|smallint|byte|word|real|double|boolean|string|char)\\b/gi);
+  const arrayDeclarations = codeMask.matchAll(/\b([a-z_]\w*)\s*:\s*array\s*\[[^\]]+\]\s*of\s*(integer|longint|smallint|byte|word|real|double|boolean|string|char)\b/gi);
 
   for (const match of declarations) {
     const names = match[1].split(',').map((name) => name.trim().toLowerCase());
@@ -108,7 +108,7 @@ export function adaptConsoleInput(source: string, input: string): AdaptedInput {
   for (const match of arrayDeclarations) arrayElementTypes.set(match[1].toLowerCase(), match[2].toLowerCase());
 
   const typeOf = (target: string): string => {
-    const match = /^([a-z_]\\w*)(?:\\s*\\[\\s*[^\\]\\r\\n]+\\s*\\])?$/i.exec(target.trim());
+    const match = /^([a-z_]\w*)(?:\s*\[\s*[^\]\r\n]+\s*\])?$/i.exec(target.trim());
     if (!match) {
       throw new Error('Ввод поддерживает простые имена переменных и обращения к элементам одномерных массивов, например values[i].');
     }
@@ -133,7 +133,8 @@ export function adaptConsoleInput(source: string, input: string): AdaptedInput {
   };
 
   const toPascalLiteral = (variable: string, rawValue: string): string => {
-    const type = typeOf(variable);
+    const target = variable.trim();
+    const type = typeOf(target);
     const value = rawValue.trim();
     if (/^(integer|longint|smallint|byte|word)$/.test(type)) {
       if (!/^[+-]?\d+$/.test(value)) throw new Error(`Для ${variable} нужен целый числовой ввод, получено: «${rawValue}».`);
@@ -145,17 +146,17 @@ export function adaptConsoleInput(source: string, input: string): AdaptedInput {
     }
     if (/^(real|double)$/.test(type)) {
       if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/.test(value)) throw new Error(`Для ${variable} нужно вещественное число, получено: «${rawValue}».`);
-      return `${variable} := ${value.replace(',', '.')}`;
+      return `${target} := ${value.replace(',', '.')}`;
     }
     if (type === 'boolean') {
       if (!/^(true|false)$/i.test(value)) throw new Error(`Для ${variable} введите true или false.`);
-      return `${variable} := ${value.toLowerCase()}`;
+      return `${target} := ${value.toLowerCase()}`;
     }
     if (type === 'char') {
       if ([...rawValue].length !== 1) throw new Error(`Для ${variable} типа Char нужен ровно один символ.`);
-      return `${variable} := '${rawValue.replace(/'/g, "''")}'`;
+      return `${target} := '${rawValue.replace(/'/g, "''")}'`;
     }
-    return `${variable} := '${rawValue.replace(/'/g, "''")}'`;
+    return `${target} := '${rawValue.replace(/'/g, "''")}'`;
   };
 
   const replacements: Array<{ start: number; end: number; value: string }> = [];
