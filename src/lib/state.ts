@@ -1,4 +1,5 @@
 import type { AppState, Page, SavedProgram, UiSettings } from '../types';
+import { MAX_SOURCE_CHARS } from './compiler-config';
 
 export const APP_SCHEMA_VERSION = 2;
 const DATABASE_NAME = 'pascal-academy';
@@ -28,14 +29,14 @@ export function migrateAppState(input: unknown): AppState {
     ? rawProgress.savedPrograms.filter((item: any) => item && typeof item.id === 'string' && typeof item.code === 'string').map((item: any) => ({
       id: item.id,
       name: typeof item.name === 'string' ? item.name : 'Без названия',
-      code: item.code.slice(0, 50_000),
+      code: item.code.slice(0, MAX_SOURCE_CHARS),
       updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
     }))
     : [];
   const draftRaw = rawProgress.draftProgram;
   const draftProgram: SavedProgram | null = draftRaw && typeof draftRaw.id === 'string' && typeof draftRaw.code === 'string' ? {
     id: draftRaw.id, name: typeof draftRaw.name === 'string' ? draftRaw.name : 'Черновик',
-    code: draftRaw.code.slice(0, 50_000), updatedAt: typeof draftRaw.updatedAt === 'string' ? draftRaw.updatedAt : new Date().toISOString(),
+    code: draftRaw.code.slice(0, MAX_SOURCE_CHARS), updatedAt: typeof draftRaw.updatedAt === 'string' ? draftRaw.updatedAt : new Date().toISOString(),
   } : null;
   const testResults = Array.isArray(rawProgress.testResults)
     ? rawProgress.testResults.filter((item: any) => item && typeof item.id === 'string' && Number.isFinite(item.score)).map((item: any) => ({
@@ -138,7 +139,7 @@ export function loadUiSettings(): UiSettings {
     const raw = localStorage.getItem(UI_SETTINGS_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<UiSettings>;
-    const allowedPages: Page[] = ['dashboard', 'learn', 'practice', 'editor', 'achievements', 'polytech', 'profile', 'settings'];
+    const allowedPages: Page[] = ['dashboard', 'learn', 'practice', 'editor', 'achievements', 'profile', 'settings'];
     return {
       theme: parsed.theme === 'light' ? 'light' : 'dark',
       compactMode: Boolean(parsed.compactMode),
@@ -190,5 +191,5 @@ export function unlockedAchievementIds(state: AppState): string[] {
 }
 
 export function makeProgram(name: string, code: string): SavedProgram {
-  return { id: crypto.randomUUID(), name: name.trim().slice(0, 48) || 'Моя программа', code: code.slice(0, 50_000), updatedAt: new Date().toISOString() };
+  return { id: crypto.randomUUID(), name: name.trim().slice(0, 48) || 'Моя программа', code: code.slice(0, MAX_SOURCE_CHARS), updatedAt: new Date().toISOString() };
 }
