@@ -122,6 +122,8 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
   const taskCard = page.locator('.practice-card').filter({ hasText: 'Приветствие' }).first();
   await taskCard.getByRole('button', { name: /Решить/ }).click();
   await expect(page.getByRole('heading', { name: 'Редактор Pascal' })).toBeVisible();
+  await expect(page.getByLabel('Выбор компилятора')).toHaveValue('tp5');
+  await page.getByLabel('Выбор компилятора').selectOption('pas2js');
   await expect(page.locator('.editor-task-brief')).toContainText('Hello, Pascal!');
   const assetDiagnostics = await page.evaluate(async () => {
     const timeout = (ms: number) => AbortSignal.timeout(ms);

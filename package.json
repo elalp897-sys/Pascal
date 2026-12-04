@@ -4,8 +4,8 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/copy-pascal-assets.mjs && vite",
-    "build": "npm run typecheck && node scripts/copy-pascal-assets.mjs && vite build && node scripts/gh-pages-fallback.mjs",
+    "dev": "npm run build:tp5 && node scripts/copy-pascal-assets.mjs && vite",
+    "build": "npm run typecheck && npm run build:tp5 && node scripts/copy-pascal-assets.mjs && vite build && node scripts/gh-pages-fallback.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run src",
@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm test && npm run build && npm run check:pages",
     "check:pages": "node scripts/check-pages-build.mjs",
-    "test:integration": "vitest run src/lib/state.test.ts"
+    "test:integration": "vitest run src/lib/state.test.ts",
+    "build:tp5": "node scripts/build-tp5-compiler.mjs"
   },
   "dependencies": {
     "@live-codes/pascal-wasm": "0.1.0",

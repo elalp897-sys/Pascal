@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vendor/
+public/tp5/
+playwright-report/
+test-results/
+coverage/

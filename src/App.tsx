@@ -382,7 +382,7 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
       };
     } catch { return { autocomplete: true, syntaxHighlight: true, fontSize: 14 }; }
   });
-  const [compilerEngine, setCompilerEngine] = useState<'pas2js' | 'tp5'>('pas2js');
+  const [compilerEngine, setCompilerEngine] = useState<'pas2js' | 'tp5'>('tp5');
   const [projectFiles, setProjectFiles] = useState<Tp5ProjectFile[]>([]);
   const projectFilesRef = useRef<HTMLInputElement>(null);
   const [compilerStatus, setCompilerStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -406,21 +406,35 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
   const editorViewportHeight = showLineNumbers ? editorContentHeight : Math.min(720, editorContentHeight);
 
   useEffect(() => {
+    if (compilerEngine !== 'pas2js') {
+      providerRef.current?.dispose();
+      providerRef.current = null;
+      setCompilerStatus('idle');
+      return;
+    }
+
     const provider = new Pas2JsWasmProvider();
+    let active = true;
     providerRef.current = provider;
     setCompilerStatus('loading');
     provider.compile("program Init; begin Writeln('ready'); end.").then((result) => {
       if (!result.js || (typeof result.exitCode === 'number' && result.exitCode !== 0)) {
         throw new Error(result.diagnostics.trim() || 'Проверочная программа не прошла компиляцию.');
       }
+      if (!active) return;
       setCompilerVersion(result.version || '3.3.1');
       setCompilerStatus('ready');
     }).catch((error) => {
+      if (!active) return;
       setCompilerStatus('error');
       setOutput([{ type: 'stderr', text: error instanceof Error ? error.message : 'Компилятор недоступен.' }]);
     });
-    return () => { provider.dispose(); providerRef.current = null; };
-  }, []);
+    return () => {
+      active = false;
+      provider.dispose();
+      if (providerRef.current === provider) providerRef.current = null;
+    };
+  }, [compilerEngine]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => onDraftSave(programName, code), 650);
@@ -630,8 +644,8 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
   ];
 
   return <div className="page-stack editor-page">
-    <SectionHeading eyebrow="PLAYGROUND" title="Редактор Pascal" description="Выбери компилятор, пиши код и запускай его локально — без отправки исходников на сервер." right={<div className="compiler-engine-choice"><label htmlFor="pascal-compiler-engine">КОМПИЛЯТОР</label><select id="pascal-compiler-engine" aria-label="Выбор компилятора" value={compilerEngine} onChange={(event) => { setCompilerEngine(event.target.value as 'pas2js' | 'tp5'); setOutput([]); setDiagnosticLine(null); setStdinReady(false); }}><option value="pas2js">Object Pascal · pas2js</option><option value="tp5">Turbo Pascal 5.0 · WASM</option></select><div className={`compiler-status compiler-${compilerEngine === 'tp5' ? 'ready' : compilerStatus}`}><span />{compilerEngine === 'tp5' ? 'TP5-WASM · браузерный компилятор' : compilerStatus === 'ready' ? `pas2js ${compilerVersion}` : compilerStatus === 'loading' ? 'Загрузка pas2js…' : compilerStatus === 'error' ? 'Ошибка pas2js' : 'Компилятор не запущен'}</div></div>} />
-    <div className="compiler-security-note"><ShieldCheck size={16} /><span><strong>Выполнение на устройстве.</strong> Оба движка работают в Web Worker прямо в браузере. Исходный код, ввод и файлы проекта не отправляются на сервер.</span><button onClick={() => setShowCompilerNote((value) => !value)}>{showCompilerNote ? 'Скрыть' : 'Подробнее'}</button></div>
+    <SectionHeading eyebrow="PLAYGROUND" title="Редактор Pascal" description="Выбери компилятор, пиши код и запускай его локально — без отправки исходников на сервер." right={<div className="compiler-engine-choice"><label htmlFor="pascal-compiler-engine">ДВИЖОК КОМПИЛЯЦИИ</label><select id="pascal-compiler-engine" aria-label="Выбор компилятора" value={compilerEngine} onChange={(event) => { setCompilerEngine(event.target.value as 'pas2js' | 'tp5'); setOutput([]); setDiagnosticLine(null); setStdinReady(false); }}><option value="tp5">Turbo Pascal 5.0 · WASM — основной</option><option value="pas2js">Object Pascal · pas2js — совместимость</option></select><div className={`compiler-status compiler-${compilerEngine === 'tp5' ? 'ready' : compilerStatus}`}><span />{compilerEngine === 'tp5' ? 'TP5-WASM · компиляция в браузере' : compilerStatus === 'ready' ? `pas2js ${compilerVersion}` : compilerStatus === 'loading' ? 'Загрузка pas2js…' : compilerStatus === 'error' ? 'Ошибка pas2js' : 'Компилятор не запущен'}</div></div>} />
+    <div className="compiler-security-note"><ShieldCheck size={16} /><span>{compilerEngine === 'tp5' ? <><strong>Компиляция на устройстве.</strong> Основной движок собирает программу в WebAssembly и выполняет её в отдельном Worker. Исходный код, ввод и файлы проекта не отправляются на сервер.</> : <><strong>Совместимый режим Object Pascal.</strong> pas2js переводит поддерживаемый исходный код в JavaScript и запускает его в изолированном Worker. Исходный код остаётся в браузере.</>}</span><button onClick={() => setShowCompilerNote((value) => !value)}>{showCompilerNote ? 'Скрыть' : 'Подробнее'}</button></div>
         {showCompilerNote && <div className="compiler-note-detail">{compilerEngine === 'tp5' ? 'Turbo Pascal 5.0 · Rust-компилятор, собранный в WebAssembly. Поддерживает процедуры и функции, вложенные подпрограммы, массивы любой размерности, записи, множества, указатели, типизированные параметры, units/uses, include-файлы и настоящий Read/ReadLn через консольный ввод. Это компилятор диалекта Turbo Pascal 5.0, а не современный Free Pascal: классы, generics, dynamic arrays, goto/asm и часть расширений FPC отсутствуют. ReadKey пока не подключён к клавиатуре браузера. Дополнительные .pas/.inc файлы загружаются в панель проекта.' : 'Free Pascal pas2js 3.3.1 в WebAssembly — компиляторный frontend, который переводит поддерживаемый Object Pascal в JavaScript, а не настольный FPC и не генератор wasm32-wasi. Один исходный файл — до 1 МиБ UTF-8; ожидание компиляции — до 120 секунд, выполнение — до 10 секунд. Read/ReadLn обслуживаются учебным адаптером для простых скалярных переменных и элементов одномерных массивов. Полноценный интерактивный stdin и пользовательские многомодульные FPC-проекты не реализованы.'}</div>}
     {activeTask && <section className="editor-task-brief surface-card"><div className="editor-task-brief-heading"><span><ClipboardCheck size={15} /> ЗАДАНИЕ В РЕДАКТОРЕ</span><button className="text-action" onClick={() => setShowTaskHint((value) => !value)}>{showTaskHint ? 'Скрыть подсказку' : 'Показать подсказку'} <Lightbulb size={14} /></button></div><h2>{activeTask.title || 'Практическое задание'}</h2><p>{activeTask.prompt || 'Выполни задание в редакторе и проверь результат.'}</p>{showTaskHint && activeTask.hint && <div className="editor-task-hint">{activeTask.hint}</div>}</section>}
     {consecutiveErrors >= 5 && <section className="editor-study-hint surface-card"><div><strong>Пять ошибок подряд</strong><p>Похоже, эту тему стоит повторить. Перечитай подходящий урок и попробуй снова.</p></div><button className="btn btn-secondary" onClick={() => { const line = diagnosticLine ? (code.split('\n')[diagnosticLine - 1] || '') : code; const topic = /\bread(?:ln)?\b/i.test(line) ? 'scalar-input' : /\barray\b|\[[^]]+\]/i.test(line) ? 'array-search' : /\b(for|while|repeat)\b/i.test(line) ? 'nested-loops-advanced' : /\b(if|and|or|not)\b/i.test(line) ? 'compound-conditions' : 'debugging'; onOpenLesson(topic); }}><BookOpen size={14} /> Перечитать урок</button><button className="icon-btn" aria-label="Скрыть подсказку" onClick={() => setConsecutiveErrors(0)}><X size={15} /></button></section>}
