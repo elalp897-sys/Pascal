@@ -30,16 +30,14 @@ test('dashboard and learning navigation persist after reload', async ({ page }) 
 });
 
 
-test('Polytech shows codeits, code comparison, and the debugging mini-game', async ({ page }) => {
+test('community navigation and demo features are removed from the curriculum', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.sidebar-nav .nav-item').filter({ hasText: 'Политех' })).toHaveCount(0);
+  await expect(page.locator('.sidebar-nav')).not.toContainText('СООБЩЕСТВО');
   await page.goto('/#/polytech');
-  await expect(page.getByRole('heading', { name: 'Политех' })).toBeVisible();
-  await expect(page.getByText('Кодитов', { exact: false }).first()).toBeVisible();
-  await page.getByLabel('Код друга').fill('program Friend;\\nbegin\\n  Writeln(1);\\nend.');
-  await expect(page.getByText(/Отличаются строки/)).toBeVisible();
-  await page.getByRole('button', { name: 'age := 18;' }).click();
-  await page.getByRole('button', { name: 'Проверить' }).click();
-  await expect(page.getByText(/Верно! В Pascal для присваивания/)).toBeVisible();
-  await expect(page.getByRole('link', { name: /Обратная связь на GitHub/ })).toHaveAttribute('href', 'https://github.com/elalp897-sys/Pascal/issues/new');
+  await expect(page.locator('.breadcrumbs strong')).toHaveText('Главная');
+  await expect(page.getByRole('heading', { name: /Программирование/ })).toBeVisible();
 });
 
 test('settings allow exporting the local backup', async ({ page }) => {
