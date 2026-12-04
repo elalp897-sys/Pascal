@@ -391,7 +391,13 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
   const [activeTask, setActiveTask] = useState<EditorTaskContext | null>(() => { try { const raw = sessionStorage.getItem('pascal-academy-active-task'); if (!raw) return null; sessionStorage.removeItem('pascal-academy-active-task'); return JSON.parse(raw) as EditorTaskContext; } catch { return null; } });
   const providerRef = useRef<Pas2JsWasmProvider | null>(null);
   const editorRef = useRef<HTMLTextAreaElement>(null);
-  const lineCount = Math.max(1, code.split('\n').length);
+  const lineCount = useMemo(() => {
+    let count = 1;
+    for (let index = 0; index < code.length; index += 1) if (code.charCodeAt(index) === 10) count += 1;
+    return count;
+  }, [code]);
+  const showLineNumbers = lineCount <= 6_000;
+  const showSyntaxHighlight = editorPreferences.syntaxHighlight && showLineNumbers && code.length <= 180_000;
 
   useEffect(() => {
     const provider = new Pas2JsWasmProvider();
@@ -582,9 +588,9 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
         {showSnippets && <div className="snippet-panel"><div className="snippet-panel-title">Быстрые вставки</div>{snippets.map((item) => <button key={item.label} onClick={() => insertSnippet(item.code)}>{item.label}<Plus size={13} /></button>)}</div>}
         {showSaved && <div className="saved-panel"><div className="snippet-panel-title">Сохранённые программы</div>{state.progress.savedPrograms.length === 0 ? <p>Пока нет сохранённых программ. Нажми «Сохранить», чтобы добавить текущий файл.</p> : state.progress.savedPrograms.map((item) => <div className="saved-program-row" key={item.id}><button onClick={() => loadProgram(item)}><FileCode2 size={15} /><span><strong>{item.name}</strong><small>Изменено {formatDate(item.updatedAt)}</small></span></button><button aria-label={`Удалить ${item.name}`} onClick={() => updatePrograms(state.progress.savedPrograms.filter((program) => program.id !== item.id))}><Trash2 size={14} /></button></div>)}</div>}
         <div className="editor-canvas">
-          <div className="line-numbers" aria-hidden="true">{Array.from({ length: lineCount }, (_, index) => <span key={index} className={diagnosticLine === index + 1 ? 'error-line' : ''}>{index + 1}</span>)}</div>
-          {editorPreferences.syntaxHighlight && <pre className="editor-highlight" aria-hidden="true" style={{ fontSize: editorPreferences.fontSize }}>{code.split('\n').map((line, index) => <span className={diagnosticLine === index + 1 ? 'highlight-line error-line' : 'highlight-line'} key={index}>{renderPascalLine(line)}{'\n'}</span>)}</pre>}
-          <textarea ref={editorRef} aria-label="Редактор Pascal" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} maxLength={MAX_SOURCE_CHARS} style={{ fontSize: editorPreferences.fontSize, height: `${Math.max(335, lineCount * editorPreferences.fontSize * 1.8 + 32)}px`, color: editorPreferences.syntaxHighlight ? 'transparent' : undefined, WebkitTextFillColor: editorPreferences.syntaxHighlight ? 'transparent' : undefined }} onChange={(event) => { setCode(event.target.value); setDiagnosticLine(null); setStdinReady(false); updateSuggestions(event.target.value, event.target.selectionStart); }} onKeyDown={handleEditorKeyDown} />
+          {showLineNumbers && <div className="line-numbers" aria-hidden="true">{Array.from({ length: lineCount }, (_, index) => <span key={index} className={diagnosticLine === index + 1 ? 'error-line' : ''}>{index + 1}</span>)}</div>}
+          {showSyntaxHighlight && <pre className="editor-highlight" aria-hidden="true" style={{ fontSize: editorPreferences.fontSize }}>{code.split('\n').map((line, index) => <span className={diagnosticLine === index + 1 ? 'highlight-line error-line' : 'highlight-line'} key={index}>{renderPascalLine(line)}{'\n'}</span>)}</pre>}
+          <textarea ref={editorRef} className={showSyntaxHighlight ? '' : 'plain-editor'} aria-label="Редактор Pascal" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={code} maxLength={MAX_SOURCE_CHARS} style={{ fontSize: editorPreferences.fontSize, height: `${Math.min(720, Math.max(335, lineCount * editorPreferences.fontSize * 1.8 + 32))}px`, color: showSyntaxHighlight ? 'transparent' : undefined, WebkitTextFillColor: showSyntaxHighlight ? 'transparent' : undefined }} onChange={(event) => { setCode(event.target.value); setDiagnosticLine(null); setStdinReady(false); updateSuggestions(event.target.value, event.target.selectionStart); }} onKeyDown={handleEditorKeyDown} />
           {suggestions.length > 0 && <div className="editor-completions" role="listbox" aria-label="Подсказки Pascal">{suggestions.map((item, index) => <button key={item} type="button" role="option" aria-selected={selectedSuggestionIndex === index} className={selectedSuggestionIndex === index ? 'active' : ''} onMouseDown={(event) => event.preventDefault()} onClick={() => acceptSuggestion(item)}><Code2 size={13} /> {item}<span>{pascalKeywordSet.has(item.toLowerCase()) ? 'Ключевое слово' : pascalBuiltinSet.has(item.toLowerCase()) ? 'Команда / тип' : 'Pascal'} · Tab ↵</span></button>)}</div>}
         </div>
         <div className="editor-footer"><div><span className="editor-language-dot" /> Pascal</div><span>{code.length.toLocaleString('ru-RU')} символов · {Math.ceil(new TextEncoder().encode(code).byteLength / 1024).toLocaleString('ru-RU')} КБ UTF-8</span><span>Строк: {lineCount}</span><span>UTF-8</span></div>
