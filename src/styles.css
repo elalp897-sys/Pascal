@@ -1354,3 +1354,6 @@ input:focus, textarea:focus, select:focus { border-color: var(--violet) !importa
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Plain-text fallback keeps very large source files editable without syntax DOM overhead. */
+.editor-canvas textarea.plain-editor { color: #e2ebe2 !important; -webkit-text-fill-color: #e2ebe2 !important; caret-color: #d5efc5 !important; }
