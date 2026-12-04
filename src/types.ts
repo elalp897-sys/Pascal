@@ -1,4 +1,4 @@
-export type Page = 'dashboard' | 'learn' | 'practice' | 'editor' | 'achievements' | 'polytech' | 'profile' | 'settings';
+export type Page = 'dashboard' | 'learn' | 'practice' | 'editor' | 'achievements' | 'profile' | 'settings';
 
 export interface UserProfile {
   name: string;
