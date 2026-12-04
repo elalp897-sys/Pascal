@@ -12,6 +12,7 @@ import { allLessons, modules, pascalGlossary, practiceTasks, quizQuestions } fro
 import { buildBackup, clearAppData, createDefaultState, loadAppState, loadUiSettings, makeProgram, parseBackup, saveAppState, saveUiSettings, unlockedAchievementIds } from './lib/state';
 import { executeCompiledProgram, Pas2JsWasmProvider, type RunOutput } from './lib/compiler';
 import { adaptConsoleInput, hasConsoleInput } from './lib/input-adapter';
+import { executeTp5Program, type Tp5ProjectFile } from './lib/tp5-compiler';
 import { MAX_SOURCE_BYTES, MAX_SOURCE_CHARS, PROGRAM_RUN_TIMEOUT_MS } from './lib/compiler-config';
 
 const pageLabels: Record<Page, string> = {
@@ -381,6 +382,9 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
       };
     } catch { return { autocomplete: true, syntaxHighlight: true, fontSize: 14 }; }
   });
+  const [compilerEngine, setCompilerEngine] = useState<'pas2js' | 'tp5'>('pas2js');
+  const [projectFiles, setProjectFiles] = useState<Tp5ProjectFile[]>([]);
+  const projectFilesRef = useRef<HTMLInputElement>(null);
   const [compilerStatus, setCompilerStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [compilerVersion, setCompilerVersion] = useState('');
   const [busy, setBusy] = useState(false);
@@ -425,12 +429,44 @@ function CodeEditor({ state, updatePrograms, onToast, onTaskSolved, onDraftSave,
 
   const run = async () => {
     if (busy) return;
-    if (hasConsoleInput(code) && !stdinReady) {
+    if (compilerEngine === 'pas2js' && hasConsoleInput(code) && !stdinReady) {
       onToast('Для Read/ReadLn заполни входные данные и нажми «Применить ввод».', 'info');
       return;
     }
     if (code.trim().length === 0) { onToast('Добавь код перед запуском.', 'info'); return; }
     if (new TextEncoder().encode(code).byteLength > MAX_SOURCE_BYTES) { onToast('Исходный файл превышает лимит 1 МиБ в UTF-8.', 'error'); return; }
+    if (compilerEngine === 'tp5') {
+      setBusy(true); setOutput([]); setActiveTab('output'); setDiagnosticLine(null); setSuggestions([]);
+      const runLines: RunOutput[] = [];
+      try {
+        await executeTp5Program({
+          source: code, input: stdin, files: projectFiles,
+          assetsBase: new URL(`${import.meta.env.BASE_URL}tp5/`, window.location.origin).href,
+          onPhase: (phase) => setOutput([{ type: 'stdout', text: phase === 'compiling' ? 'Компиляция Turbo Pascal 5.0 в WebAssembly…' : 'Запуск программы…' }]),
+          onDiagnostic: (diagnostic) => setDiagnosticLine(diagnostic.line),
+          onOutput: (item) => {
+            runLines.push(item);
+            setOutput((current) => [...current.filter((entry) => entry.text !== 'Компиляция Turbo Pascal 5.0 в WebAssembly…' && entry.text !== 'Запуск программы…'), item]);
+          },
+        });
+        if (activeTask?.expected && !runLines.some((line) => line.type === 'stderr')) {
+          const actual = runLines.filter((line) => line.type === 'stdout').map((line) => line.text.trim()).join('\n');
+          if (actual.split('\n').some((line) => line.trim() === activeTask.expected.trim())) {
+            setConsecutiveErrors(0);
+            await onTaskSolved(activeTask.id);
+            onToast('Задача выполнена: ожидаемый результат найден в выводе.', 'success');
+            setActiveTask(null);
+          } else {
+            setConsecutiveErrors((value) => value + 1);
+            onToast('Код запущен, но ожидаемый результат пока не найден в выводе.', 'info');
+          }
+        }
+      } catch (error) {
+        setConsecutiveErrors((value) => value + 1);
+        setOutput([{ type: 'stderr', text: error instanceof Error ? error.message : 'Ошибка TP5-WASM.' }]);
+      } finally { setBusy(false); }
+      return;
+    }
     const provider = providerRef.current;
     if (!provider) { onToast('Компилятор ещё не готов.', 'info'); return; }
     setBusy(true); setOutput([]); setActiveTab('output'); setDiagnosticLine(null); setSuggestions([]);
