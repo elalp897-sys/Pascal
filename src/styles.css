@@ -1357,3 +1357,5 @@ input:focus, textarea:focus, select:focus { border-color: var(--violet) !importa
 
 /* Plain-text fallback keeps very large source files editable without syntax DOM overhead. */
 .editor-canvas textarea.plain-editor { color: #e2ebe2 !important; -webkit-text-fill-color: #e2ebe2 !important; caret-color: #d5efc5 !important; }
+
+.editor-canvas { max-height: 68vh; overflow: auto; overscroll-behavior: contain; }
