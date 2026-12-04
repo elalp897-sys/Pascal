@@ -1,3 +1,4 @@
+import { MAX_SOURCE_BYTES } from '../lib/compiler-config';
 import { createCompiler, parseDiagnostics } from '@live-codes/pascal-wasm';
 
 let compilerPromise: ReturnType<typeof createCompiler> | null = null;
@@ -21,7 +22,7 @@ workerScope.onmessage = async (event: MessageEvent) => {
   const message = event.data as { type?: string; id?: number; source?: string };
   if (message.type !== 'compile' || typeof message.id !== 'number' || typeof message.source !== 'string') return;
   try {
-    if (new TextEncoder().encode(message.source).byteLength > 50_000) throw new Error('Размер исходного кода превышает 50 КБ.');
+    if (new TextEncoder().encode(message.source).byteLength > MAX_SOURCE_BYTES) throw new Error('Размер исходного кода превышает 1 МиБ.');
     const compiler = await getCompiler();
     const result = await compiler.compile(message.source, { sourceMap: true });
     const parsedDiagnostics = parseDiagnostics(result.diagnostics) as unknown as Array<Record<string, unknown>>;
