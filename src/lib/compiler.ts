@@ -1,3 +1,5 @@
+import { COMPILE_TIMEOUT_MS, COMPILER_INIT_TIMEOUT_MS, MAX_SOURCE_BYTES, PROGRAM_RUN_TIMEOUT_MS } from './compiler-config';
+
 export interface CompilerDiagnostic {
   file?: string;
   line?: number;
@@ -27,7 +29,7 @@ export interface CompilerProvider {
  * code generator and its browser RTL has no standard Read/ReadLn stdin.
  */
 export class Pas2JsWasmProvider implements CompilerProvider {
-  readonly name = 'Free Pascal pas2js · WebAssembly';
+  readonly name = 'Free Pascal pas2js 3.3.1 · WebAssembly';
   private worker: Worker | null = null;
   private requestId = 0;
   private pending = new Map<number, { resolve: (value: CompileResponse) => void; reject: (error: Error) => void; timeout: number }>();
@@ -43,7 +45,7 @@ export class Pas2JsWasmProvider implements CompilerProvider {
           this.worker = null;
           this.readyPromise = null;
           reject(new Error('Компилятор не ответил при инициализации. Обновите страницу и попробуйте снова.'));
-        }, 45_000);
+        }, COMPILER_INIT_TIMEOUT_MS);
         const failInitialization = (error: Error) => {
           window.clearTimeout(initTimeout);
           this.worker?.terminate();
@@ -78,7 +80,7 @@ export class Pas2JsWasmProvider implements CompilerProvider {
   }
 
   async compile(source: string): Promise<CompileResponse> {
-    if (new TextEncoder().encode(source).byteLength > 50_000) throw new Error('Размер программы превышает лимит 50 КБ.');
+    if (new TextEncoder().encode(source).byteLength > MAX_SOURCE_BYTES) throw new Error('Размер исходного кода превышает 1 МиБ.');
     await this.ensureWorker();
     const id = ++this.requestId;
     return new Promise((resolve, reject) => {
@@ -86,7 +88,7 @@ export class Pas2JsWasmProvider implements CompilerProvider {
         this.pending.delete(id);
         this.dispose();
         reject(new Error('Компиляция превысила лимит времени. Перезапустите компилятор и попробуйте упростить программу.'));
-      }, 30_000);
+      }, COMPILE_TIMEOUT_MS);
       this.pending.set(id, { resolve, reject, timeout });
       this.worker?.postMessage({ type: 'compile', id, source });
     });
@@ -118,7 +120,7 @@ export interface RunOutput {
 export function executeCompiledProgram(
   js: string,
   onOutput: (output: RunOutput) => void,
-  limitMs = 2_500,
+  limitMs = PROGRAM_RUN_TIMEOUT_MS,
 ): Promise<void> {
   return new Promise((resolve) => {
     const frame = document.createElement('iframe');
