@@ -148,7 +148,7 @@ test('editor, input, grading, autocomplete and all lesson examples', async ({ pa
   await editor.fill("program InvalidInput;\nvar\n  age: integer;\nbegin\n  ReadLn(age + 1);\nend.");
   await stdin.fill('20');
   await applyInput.click();
-  await expect(page.getByText(/элементы одномерных массивов/)).toBeVisible();
+  await expect(page.locator('.toast')).toContainText(/элементы одномерных массивов/);
 
   await editor.fill("program InputDemo;\nvar\n  age: integer;\nbegin\n  ReadLn(age);\n  Writeln(age);\nend.");
   await stdin.fill('not-a-number');
